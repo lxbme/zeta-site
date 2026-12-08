@@ -1,0 +1,175 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-sans/latin-700.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --paper: #ffffff;
+  --surface: #f4f6fa;
+  --surface-raised: #ffffff;
+  --ink: #141925;
+  --slate: #525c70;
+  --muted: #687387;
+  --cobalt: #2563eb;
+  --cobalt-hover: #1d4ed8;
+  --cobalt-soft: #eff4ff;
+  --violet: #6d28d9;
+  --emerald: #047857;
+  --emerald-soft: #ecfdf5;
+  --line: #e2e7f0;
+  --line-strong: #cbd3e1;
+  --window-chrome: #eef2f7;
+
+  --band-dark-bg: #141925;
+  --band-dark-surface: #1c2333;
+  --band-dark-ink: #f3f6fb;
+  --band-dark-slate: #a3aec4;
+  --band-dark-line: #293349;
+
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+}
+
+html.dark {
+  --paper: #131722;
+  --surface: #1b2130;
+  --surface-raised: #1f2637;
+  --ink: #eef2f8;
+  --slate: #98a3b8;
+  --muted: #7f8ca4;
+  --cobalt: #60a5fa;
+  --cobalt-hover: #3b82f6;
+  --cobalt-soft: rgba(59, 130, 246, 0.14);
+  --violet: #a78bfa;
+  --emerald: #34d399;
+  --emerald-soft: rgba(52, 211, 153, 0.12);
+  --line: #283146;
+  --line-strong: #37435e;
+  --window-chrome: #181e2c;
+
+  --band-dark-bg: #0e121b;
+  --band-dark-surface: #161c2a;
+  --band-dark-ink: #f3f6fb;
+  --band-dark-slate: #98a4bc;
+  --band-dark-line: #242d42;
+}
+
+@layer base {
+  html {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--paper);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono);
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--cobalt);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.kbd-cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.45rem;
+  padding: 0 0.42rem;
+  border-radius: 5px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  box-shadow: 0 1px 0 var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.kbd-cap-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.45rem;
+  padding: 0 0.42rem;
+  border-radius: 5px;
+  border: 1px solid #39445e;
+  background: #222a3d;
+  box-shadow: 0 1px 0 #0a0d14;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #e6ecf8;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.workbench-window {
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px -24px rgba(15, 23, 42, 0.28);
+}
+
+html.dark .workbench-window {
+  box-shadow: 0 20px 48px -24px rgba(0, 0, 0, 0.65);
+}
+
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.typing-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.15em;
+  vertical-align: -0.18em;
+  background-color: var(--cobalt);
+  animation: caret-blink 1.05s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .typing-caret {
+    animation: none;
+  }
+}

@@ -1,0 +1,38 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Page not found — Zeta"
+  description="The page you requested could not be found on zetatype.com."
+  locale="en"
+  canonicalPath="/404"
+>
+  <main class="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-6 py-24">
+    <p class="font-mono text-sm font-medium" style="color: var(--cobalt);">
+      404
+    </p>
+    <h1 class="mt-2 text-3xl font-bold tracking-tight" style="color: var(--ink);">
+      Page not found
+    </h1>
+    <p class="mt-3 text-base" style="color: var(--slate);">
+      This route does not exist on zetatype.com. Choose a language below to return to the homepage.
+    </p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a
+        href="/"
+        class="rounded-md px-4 py-2 text-sm font-medium text-white"
+        style="background-color: var(--cobalt);"
+      >
+        English homepage
+      </a>
+      <a
+        href="/zh/"
+        class="rounded-md border px-4 py-2 text-sm font-medium"
+        style="border-color: var(--line-strong); color: var(--ink);"
+      >
+        简体中文首页
+      </a>
+    </div>
+  </main>
+</BaseLayout>

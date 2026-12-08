@@ -1,0 +1,65 @@
+---
+import "../styles/global.css";
+import type { Locale } from "../i18n/content";
+
+interface Props {
+  title: string;
+  description: string;
+  locale: Locale;
+  canonicalPath?: string;
+}
+
+const { title, description, locale, canonicalPath = "/" } = Astro.props;
+const siteOrigin = "https://zetatype.com";
+const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
+const enUrl = new URL("/", siteOrigin).toString();
+const zhUrl = new URL("/zh/", siteOrigin).toString();
+const ogImage = new URL("/og-cover.png", siteOrigin).toString();
+const langAttr = locale === "zh" ? "zh-CN" : "en";
+---
+
+<!doctype html>
+<html lang={langAttr}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Zeta" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem("zeta-site-theme");
+          const preferDark = window.matchMedia(
+            "(prefers-color-scheme: dark)"
+          ).matches;
+          if (saved === "dark" || (!saved && preferDark)) {
+            document.documentElement.classList.add("dark");
+          }
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

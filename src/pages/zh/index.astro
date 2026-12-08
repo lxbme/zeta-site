@@ -1,0 +1,16 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LandingPage from "../../components/LandingPage.astro";
+import { contentByLocale } from "../../i18n/content";
+
+const content = contentByLocale.zh;
+---
+
+<BaseLayout
+  title={content.meta.title}
+  description={content.meta.description}
+  locale="zh"
+  canonicalPath="/zh/"
+>
+  <LandingPage content={content} locale="zh" />
+</BaseLayout>

@@ -231,8 +231,10 @@ EOF
       "${SHAREDIR}/applications/dev.zeta.ime.desktop" \
       "${SHAREDIR}/icons/hicolor/32x32/apps/zeta.png" \
       "${SHAREDIR}/icons/hicolor/128x128/apps/zeta.png" \
-      "${SHAREDIR}/icons/hicolor/256x256/apps/zeta.png"
-    run_as_install_owner rm -rf "${SHAREDIR}/zeta"
+      "${SHAREDIR}/icons/hicolor/256x256/apps/zeta.png" \
+      "${SHAREDIR}/zeta/config.example.toml" \
+      "${SHAREDIR}/zeta/theme.example.toml"
+    run_as_install_owner rmdir "${SHAREDIR}/zeta" 2>/dev/null || true
     if [[ "${TOUCH_SYSTEMD}" -eq 1 ]] && command -v systemctl >/dev/null 2>&1 && [[ "${EUID}" -ne 0 ]]; then
       systemctl --user daemon-reload 2>/dev/null || true
     fi

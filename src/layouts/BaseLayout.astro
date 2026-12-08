@@ -45,14 +45,11 @@ const langAttr = locale === "zh" ? "zh-CN" : "en";
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
+    <!-- Daylight porcelain is the signature default; dark mode activates on explicit user toggle -->
     <script is:inline>
       (() => {
         try {
-          const saved = localStorage.getItem("zeta-site-theme");
-          const preferDark = window.matchMedia(
-            "(prefers-color-scheme: dark)"
-          ).matches;
-          if (saved === "dark" || (!saved && preferDark)) {
+          if (localStorage.getItem("zeta-site-theme") === "dark") {
             document.documentElement.classList.add("dark");
           }
         } catch {}

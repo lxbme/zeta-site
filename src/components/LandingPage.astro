@@ -1,9 +1,4 @@
 ---
-import { Image } from "astro:assets";
-import archLight from "../assets/architecture-pipeline-light.png";
-import archDark from "../assets/architecture-pipeline-dark.png";
-import controlLight from "../assets/control-center-light.png";
-import controlDark from "../assets/control-center-dark.png";
 import {
   GITHUB_ARCH_DOC,
   GITHUB_RELEASES,
@@ -13,8 +8,13 @@ import {
 } from "../i18n/content";
 import SiteHeader from "./SiteHeader.astro";
 import SiteFooter from "./SiteFooter.astro";
-import StreamWorkbench from "./StreamWorkbench";
+import ZetaMark from "./ZetaMark.astro";
+import HeroBackdrop from "./HeroBackdrop";
+import PaperHeroStage from "./PaperHeroStage";
 import CapsuleShowcase from "./CapsuleShowcase";
+import ArchitectureDiagram from "./ArchitectureDiagram";
+import AdaptivePrivacyCapsule from "./AdaptivePrivacyCapsule";
+import ControlCenterMockup from "./ControlCenterMockup";
 import InstallTabs from "./InstallTabs";
 
 interface Props {
@@ -28,285 +28,189 @@ const { content, locale } = Astro.props;
 <SiteHeader content={content} locale={locale} />
 
 <main>
-  <!-- 1. Hero: editorial left column + interactive stream_replace workbench -->
+  <!-- 1. Hero: Daylight Porcelain Mist + Brand Logo Crown + Paper Document Stage -->
   <section
-    class="border-b py-16 sm:py-20 lg:py-24"
-    style="background-color: var(--paper); border-color: var(--line);"
+    class="relative overflow-hidden pt-16 pb-24 sm:pt-24 sm:pb-32"
+    style="background-color: var(--paper);"
   >
-    <div class="mx-auto max-w-6xl px-5 sm:px-8">
-      <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-        <div class="lg:col-span-5">
+    <HeroBackdrop client:load />
+
+    <div class="relative z-10 mx-auto max-w-6xl px-6 sm:px-8">
+      <div class="mx-auto max-w-2xl text-center">
+        <div class="inline-flex items-center justify-center gap-3.5 sm:gap-4">
+          <ZetaMark
+            size={56}
+            class="h-12 w-12 shrink-0 drop-shadow-[0_10px_26px_rgba(59,118,246,0.22)] sm:h-14 sm:w-14"
+          />
           <h1
-            class="text-[clamp(2.1rem,3.8vw,3.1rem)] font-bold leading-[1.12] tracking-[-0.025em]"
+            class="text-[clamp(2.7rem,5.4vw,4.15rem)] font-semibold leading-none tracking-[-0.035em]"
             style="color: var(--ink);"
           >
-            {content.hero.title}
+            Zeta
           </h1>
-
-          <p
-            class="mt-6 max-w-[52ch] text-base leading-relaxed sm:text-[1.0625rem]"
-            style="color: var(--slate);"
-          >
-            {content.hero.subtitle}
-          </p>
-
-          <div class="mt-8 flex flex-wrap items-center gap-3">
-            <a
-              href="#install"
-              class="inline-flex items-center justify-center rounded-md bg-[var(--cobalt)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--cobalt-hover)]"
-            >
-              {content.hero.primaryCta}
-            </a>
-            <a
-              href={GITHUB_REPO}
-              target="_blank"
-              rel="noreferrer"
-              class="inline-flex items-center justify-center rounded-md border px-5 py-2.5 text-sm font-medium transition-colors hover:border-[var(--line-strong)]"
-              style="border-color: var(--line-strong); color: var(--ink); background-color: var(--paper);"
-            >
-              {content.hero.secondaryCta}
-            </a>
-          </div>
-
-          <p
-            class="mt-6 max-w-[46ch] text-xs leading-relaxed"
-            style="color: var(--muted);"
-          >
-            {content.hero.releaseNote}
-          </p>
         </div>
 
-        <div class="lg:col-span-7">
-          <StreamWorkbench
-            client:load
-            scenarios={content.hero.workbench.scenarios}
-            replayLabel={content.hero.workbench.replayLabel}
-            commitLabel={content.hero.workbench.commitLabel}
-            undoLabel={content.hero.workbench.undoLabel}
-            tabHint={content.hero.workbench.tabHint}
-            undoHint={content.hero.workbench.undoHint}
-            statusTyping={content.hero.workbench.statusTyping}
-            statusCommitted={content.hero.workbench.statusCommitted}
-            statusReverted={content.hero.workbench.statusReverted}
-          />
+        <p
+          class="display-tagline mt-6 text-[clamp(1.45rem,2.7vw,2.15rem)]"
+          style="color: var(--ink);"
+        >
+          {content.hero.tagline}
+        </p>
+
+        <p
+          class="mx-auto mt-3.5 max-w-xl text-sm sm:text-base"
+          style="color: var(--slate);"
+        >
+          {content.hero.subtitle}
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="#install"
+            class="inline-flex items-center justify-center rounded-full bg-[var(--ink)] px-6 py-2.5 text-sm font-medium text-[var(--paper)] transition-opacity hover:opacity-85"
+          >
+            {content.hero.primaryCta}
+          </a>
+          <a
+            href={GITHUB_REPO}
+            target="_blank"
+            rel="noreferrer"
+            class="inline-flex items-center justify-center rounded-full border px-6 py-2.5 text-sm font-medium backdrop-blur-sm transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--surface)]"
+            style="border-color: var(--line-strong); color: var(--ink); background-color: color-mix(in srgb, var(--surface-raised) 75%, transparent);"
+          >
+            {content.hero.secondaryCta}
+          </a>
         </div>
+      </div>
+
+      <div class="mt-14 sm:mt-16">
+        <PaperHeroStage
+          client:load
+          locale={locale}
+          scenarios={content.hero.scenarios}
+        />
       </div>
     </div>
   </section>
 
-  <!-- 2. Real-world keystroke ledger + instant recovery -->
+  <!-- 2. Four Quiet Real Moments (2x2 Airy Porcelain Grid) -->
   <section
-    id="how-it-works"
-    class="scroll-mt-20 border-b py-18 sm:py-22"
-    style="background-color: var(--surface); border-color: var(--line);"
+    id="moments"
+    class="scroll-mt-20 py-24 sm:py-28"
+    style="background-color: var(--surface);"
   >
-    <div class="mx-auto max-w-6xl px-5 sm:px-8">
-      <div class="max-w-[64ch]">
-        <h2
-          class="text-[clamp(1.6rem,2.5vw,2.15rem)] font-bold leading-tight tracking-[-0.02em]"
-          style="color: var(--ink);"
-        >
-          {content.ledger.heading}
-        </h2>
-        <p
-          class="mt-4 text-base leading-relaxed"
-          style="color: var(--slate);"
-        >
-          {content.ledger.lead}
-        </p>
-      </div>
-
-      <div
-        class="mt-10 overflow-x-auto rounded-xl border"
-        style="background-color: var(--paper); border-color: var(--line);"
+    <div class="mx-auto max-w-6xl px-6 sm:px-8">
+      <h2
+        class="section-title text-center text-[clamp(1.6rem,2.6vw,2.15rem)]"
+        style="color: var(--ink);"
       >
-        <table class="w-full min-w-[680px] border-collapse text-left text-sm">
-          <thead>
-            <tr
-              class="border-b text-xs font-semibold"
-              style="border-color: var(--line); background-color: var(--window-chrome); color: var(--slate);"
-            >
-              <th class="px-5 py-3.5">{content.ledger.colContext}</th>
-              <th class="px-5 py-3.5">{content.ledger.colTyped}</th>
-              <th class="px-5 py-3.5">{content.ledger.colOutput}</th>
-              <th class="px-5 py-3.5">{content.ledger.colHandling}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {
-              content.ledger.rows.map((row, idx) => (
-                <tr
-                  class={idx > 0 ? "border-t" : ""}
-                  style="border-color: var(--line);"
-                >
-                  <td
-                    class="whitespace-nowrap px-5 py-4 font-medium"
-                    style="color: var(--ink);"
-                  >
-                    {row.context}
-                  </td>
-                  <td class="px-5 py-4 font-mono text-[13px]" style="color: var(--slate);">
-                    <code>{row.typed}</code>
-                  </td>
-                  <td class="px-5 py-4 font-mono text-[13px] font-medium" style="color: var(--ink);">
-                    <span
-                      class="rounded px-2 py-0.5"
-                      style="background-color: var(--cobalt-soft); color: var(--ink);"
-                    >
-                      {row.output}
-                    </span>
-                  </td>
-                  <td
-                    class="max-w-[38ch] px-5 py-4 text-[13px] leading-relaxed"
-                    style="color: var(--slate);"
-                  >
-                    {row.handling}
-                  </td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
+        {content.moments.heading}
+      </h2>
 
-      <!-- Instant keyboard recovery -->
-      <div class="mt-10">
-        <h3 class="text-base font-semibold" style="color: var(--ink);">
-          {content.ledger.recoveryHeading}
-        </h3>
-        <div class="mt-4 grid gap-6 md:grid-cols-3">
-          {
-            content.ledger.recoveryItems.map((item) => (
-              <div
-                class="border-l-2 pl-4"
-                style="border-color: var(--line-strong);"
-              >
-                <div class="flex flex-wrap items-center gap-1.5">
-                  {item.keys.map((key, idx) => (
-                    <>
-                      {idx > 0 && (
-                        <span class="text-xs" style="color: var(--muted);">
-                          +
-                        </span>
-                      )}
-                      <kbd class="kbd-cap">{key}</kbd>
-                    </>
-                  ))}
-                </div>
-                <p
-                  class="mt-2.5 text-sm leading-relaxed"
-                  style="color: var(--slate);"
-                >
-                  {item.action}
-                </p>
+      <div class="mt-12 grid gap-5 md:grid-cols-2">
+        {
+          content.moments.items.map((item) => (
+            <div class="soft-card p-7 transition-colors hover:border-[var(--line-strong)] sm:p-8">
+              <div class="flex items-center justify-between gap-3 text-xs">
+                <span class="font-medium" style="color: var(--slate);">
+                  {item.context}
+                </span>
+                <span class="font-mono" style="color: var(--muted);">
+                  {item.note}
+                </span>
               </div>
-            ))
-          }
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- 3. Native Linux Wayland & interactive floating capsule -->
-  <section
-    id="wayland"
-    class="scroll-mt-20 border-b py-18 sm:py-22"
-    style="background-color: var(--paper); border-color: var(--line);"
-  >
-    <div class="mx-auto max-w-6xl px-5 sm:px-8">
-      <div class="max-w-[64ch]">
-        <h2
-          class="text-[clamp(1.6rem,2.5vw,2.15rem)] font-bold leading-tight tracking-[-0.02em]"
-          style="color: var(--ink);"
-        >
-          {content.wayland.heading}
-        </h2>
-        <p
-          class="mt-4 text-base leading-relaxed"
-          style="color: var(--slate);"
-        >
-          {content.wayland.lead}
-        </p>
-      </div>
+              <div
+                class="mt-6 font-mono text-sm"
+                style="color: var(--muted);"
+              >
+                {item.typed}
+              </div>
 
-      <div class="mt-12 grid items-start gap-12 lg:grid-cols-12">
-        <div class="lg:col-span-5">
-          <h3 class="text-lg font-semibold" style="color: var(--ink);">
-            {content.wayland.compositorsTitle}
-          </h3>
-          <p
-            class="mt-2.5 text-sm leading-relaxed"
-            style="color: var(--slate);"
-          >
-            {content.wayland.compositorsBody}
-          </p>
-
-          <dl class="mt-6 divide-y border-y" style="border-color: var(--line);">
-            {
-              content.wayland.compositorList.map((item) => (
-                <div
-                  class="flex flex-col justify-between gap-1 py-3.5 sm:flex-row sm:items-baseline sm:gap-4"
-                  style="border-color: var(--line);"
+              <div class="mt-3 flex items-center gap-2.5">
+                <svg
+                  width="15"
+                  height="12"
+                  viewBox="0 0 15 12"
+                  fill="none"
+                  class="shrink-0"
+                  style="color: var(--cobalt);"
+                  aria-hidden="true"
                 >
-                  <dt class="text-sm font-semibold" style="color: var(--ink);">
-                    {item.name}
-                  </dt>
-                  <dd class="text-xs sm:text-right" style="color: var(--slate);">
-                    {item.mechanism}
-                  </dd>
-                </div>
-              ))
-            }
-          </dl>
-        </div>
-
-        <div class="lg:col-span-7">
-          <h3 class="text-lg font-semibold" style="color: var(--ink);">
-            {content.wayland.capsuleTitle}
-          </h3>
-          <p
-            class="mt-2.5 text-sm leading-relaxed"
-            style="color: var(--slate);"
-          >
-            {content.wayland.capsuleBody}
-          </p>
-
-          <div class="mt-5">
-            <CapsuleShowcase
-              client:visible
-              sampleLabel={content.wayland.capsuleSampleLabel}
-              candidates={content.wayland.capsuleCandidates}
-              cliLabel={content.wayland.themeCliLabel}
-              promptHint={content.wayland.capsulePromptHint}
-            />
-          </div>
-        </div>
+                  <path
+                    d="M1 6H13.5M9.5 2.5L13.5 6L9.5 9.5"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span
+                  class="text-lg font-medium sm:text-xl"
+                  style="color: var(--ink);"
+                >
+                  {item.output}
+                </span>
+              </div>
+            </div>
+          ))
+        }
       </div>
     </div>
   </section>
 
-  <!-- 4. Four-tier engine + real Input/Control Plane architecture diagram -->
+  <!-- 3. Authentic 1:1 Floating Capsule Studio + Wayland Compositors -->
+  <section
+    id="capsule"
+    class="scroll-mt-20 py-24 sm:py-28"
+    style="background-color: var(--paper);"
+  >
+    <div class="mx-auto max-w-6xl px-6 sm:px-8">
+      <h2
+        class="section-title text-center text-[clamp(1.6rem,2.6vw,2.15rem)]"
+        style="color: var(--ink);"
+      >
+        {content.capsule.heading}
+      </h2>
+
+      <div class="mt-12">
+        <CapsuleShowcase client:load locale={locale} />
+      </div>
+
+      <dl
+        class="mt-12 grid grid-cols-2 gap-6 border-t pt-8 sm:grid-cols-4"
+        style="border-color: var(--line);"
+      >
+        {
+          content.capsule.compositorList.map((item) => (
+            <div>
+              <dt class="text-sm font-semibold" style="color: var(--ink);">
+                {item.name}
+              </dt>
+              <dd class="mt-1 text-xs" style="color: var(--muted);">
+                {item.mechanism}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- 4. Compact Four-Tier Engine + Native Dual-Plane Architecture -->
   <section
     id="architecture"
-    class="scroll-mt-20 border-b py-18 sm:py-22"
-    style="background-color: var(--surface); border-color: var(--line);"
+    class="scroll-mt-20 py-24 sm:py-28"
+    style="background-color: var(--surface);"
   >
-    <div class="mx-auto max-w-6xl px-5 sm:px-8">
-      <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div class="max-w-[64ch]">
-          <h2
-            class="text-[clamp(1.6rem,2.5vw,2.15rem)] font-bold leading-tight tracking-[-0.02em]"
-            style="color: var(--ink);"
-          >
-            {content.architecture.heading}
-          </h2>
-          <p
-            class="mt-4 text-base leading-relaxed"
-            style="color: var(--slate);"
-          >
-            {content.architecture.lead}
-          </p>
-        </div>
+    <div class="mx-auto max-w-6xl px-6 sm:px-8">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <h2
+          class="section-title text-[clamp(1.6rem,2.6vw,2.15rem)]"
+          style="color: var(--ink);"
+        >
+          {content.architecture.heading}
+        </h2>
 
         <a
           href={GITHUB_ARCH_DOC}
@@ -319,248 +223,129 @@ const { content, locale } = Astro.props;
         </a>
       </div>
 
-      <!-- True sequential pipeline L0 -> L1 -> L2 -> L3 -->
-      <ol class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <ol class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {
           content.architecture.tiers.map((tier) => (
             <li
-              class="flex flex-col justify-between rounded-lg border p-5"
-              style="background-color: var(--paper); border-color: var(--line);"
+              class="border-t-2 pt-4"
+              style={`border-color: ${tier.accent};`}
             >
-              <div>
-                <div class="flex items-baseline justify-between gap-2">
-                  <span
-                    class="font-mono text-sm font-semibold"
-                    style="color: var(--cobalt);"
-                  >
-                    {tier.tier}
-                  </span>
-                  <span
-                    class="text-xs font-medium tabular-nums"
-                    style="color: var(--muted);"
-                  >
-                    {tier.latency}
-                  </span>
-                </div>
-
-                <h3
-                  class="mt-2 text-base font-semibold"
-                  style="color: var(--ink);"
-                >
-                  {tier.name}
-                </h3>
-
-                <p
-                  class="mt-2.5 text-sm leading-relaxed"
-                  style="color: var(--slate);"
-                >
-                  {tier.description}
-                </p>
-              </div>
-
-              <div
-                class="mt-5 flex items-center justify-between border-t pt-3 text-xs"
-                style="border-color: var(--line); color: var(--muted);"
-              >
-                <span>{tier.runtime}</span>
+              <div class="flex items-baseline justify-between gap-2">
                 <span
-                  class="font-medium"
-                  style={
-                    tier.tier === "L3"
-                      ? "color: var(--violet);"
-                      : "color: var(--emerald);"
-                  }
+                  class="font-mono text-sm font-semibold"
+                  style={`color: ${tier.accent};`}
                 >
-                  {tier.offline}
+                  {tier.tier}
+                </span>
+                <span
+                  class="font-mono text-xs tabular-nums"
+                  style="color: var(--muted);"
+                >
+                  {tier.latency}
                 </span>
               </div>
+              <h3
+                class="mt-2 text-base font-semibold"
+                style="color: var(--ink);"
+              >
+                {tier.name}
+              </h3>
+              <p
+                class="mt-1.5 text-sm leading-relaxed"
+                style="color: var(--slate);"
+              >
+                {tier.description}
+              </p>
+              <p class="mt-2 text-xs" style="color: var(--muted);">
+                {tier.runtime}
+              </p>
             </li>
           ))
         }
       </ol>
 
-      <!-- Dual-plane architecture figure -->
-      <figure
-        class="mt-10 overflow-hidden rounded-xl border"
-        style="background-color: var(--paper); border-color: var(--line);"
-      >
-        <Image
-          src={archLight}
-          alt={content.architecture.diagramCaption}
-          class="block h-auto w-full dark:hidden"
-        />
-        <Image
-          src={archDark}
-          alt={content.architecture.diagramCaption}
-          class="hidden h-auto w-full dark:block"
-        />
-        <figcaption
-          class="border-t px-5 py-3 text-xs"
-          style="border-color: var(--line); color: var(--slate);"
-        >
-          {content.architecture.diagramCaption}
-        </figcaption>
-      </figure>
+      <div class="mt-12">
+        <ArchitectureDiagram client:visible locale={locale} />
+      </div>
     </div>
   </section>
 
-  <!-- 5. Privacy by architecture: deep-ink editorial contrast band -->
+  <!-- 5. Offline Privacy + Optional Desktop Control Center (zeta-gui) -->
   <section
     id="privacy"
-    class="scroll-mt-20 py-18 sm:py-24"
-    style="background-color: var(--band-dark-bg); color: var(--band-dark-ink);"
+    class="scroll-mt-20 py-24 sm:py-28"
+    style="background-color: var(--paper);"
   >
-    <div class="mx-auto max-w-6xl px-5 sm:px-8">
-      <div class="grid gap-10 lg:grid-cols-12">
-        <div class="lg:col-span-5">
-          <h2
-            class="text-[clamp(1.65rem,2.6vw,2.25rem)] font-bold leading-tight tracking-[-0.02em]"
-            style="color: var(--band-dark-ink);"
-          >
-            {content.privacy.heading}
-          </h2>
-          <p
-            class="mt-4 max-w-[46ch] text-base leading-relaxed"
-            style="color: var(--band-dark-slate);"
-          >
-            {content.privacy.lead}
-          </p>
-          <p
-            class="mt-6 border-l-2 pl-4 text-sm font-medium"
-            style="border-color: #34d399; color: #d1fae5;"
-          >
-            {content.privacy.offlineStatement}
-          </p>
-        </div>
+    <div class="mx-auto max-w-6xl px-6 sm:px-8">
+      <div class="grid gap-12 lg:grid-cols-12 lg:items-stretch">
+        <div class="flex flex-col justify-between lg:col-span-4">
+          <div>
+            <h2
+              class="section-title text-[clamp(1.6rem,2.4vw,2.05rem)]"
+              style="color: var(--ink);"
+            >
+              <span class="block">{content.privacyCockpit.headingLine1}</span>
+              <span class="block">{content.privacyCockpit.headingLine2}</span>
+            </h2>
 
-        <div class="lg:col-span-7">
+            <div class="mt-5">
+              <AdaptivePrivacyCapsule
+                client:load
+                label={content.privacyCockpit.capsuleLabel}
+                detail={content.privacyCockpit.capsuleDetail}
+              />
+            </div>
+          </div>
+
           <div
-            class="divide-y border-y"
-            style="border-color: var(--band-dark-line);"
+            class="mt-8 divide-y border-t"
+            style="border-color: var(--line);"
           >
             {
-              content.privacy.rules.map((rule) => (
+              content.privacyCockpit.points.map((point) => (
                 <div
-                  class="py-5 first:pt-0 last:pb-0 sm:py-5"
-                  style="border-color: var(--band-dark-line);"
+                  class="py-3.5 last:pb-0"
+                  style="border-color: var(--line);"
                 >
-                  <div class="flex flex-col justify-between gap-1.5 sm:flex-row sm:items-baseline">
-                    <h3
-                      class="text-base font-semibold"
-                      style="color: var(--band-dark-ink);"
-                    >
-                      {rule.title}
-                    </h3>
-                    <code
-                      class="text-xs"
-                      style="color: #93c5fd;"
-                    >
-                      {rule.proof}
-                    </code>
-                  </div>
-                  <p
-                    class="mt-2 max-w-[62ch] text-sm leading-relaxed"
-                    style="color: var(--band-dark-slate);"
+                  <h3
+                    class="text-[13.5px] font-semibold leading-snug"
+                    style="color: var(--ink);"
                   >
-                    {rule.detail}
+                    {point.title}
+                  </h3>
+                  <p
+                    class="mt-1 text-xs leading-relaxed"
+                    style="color: var(--slate);"
+                  >
+                    {point.detail}
                   </p>
                 </div>
               ))
             }
           </div>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- 6. Optional Desktop Control Center (zeta-gui) -->
-  <section
-    class="border-b py-18 sm:py-22"
-    style="background-color: var(--paper); border-color: var(--line);"
-  >
-    <div class="mx-auto max-w-6xl px-5 sm:px-8">
-      <div class="grid items-center gap-10 lg:grid-cols-12">
-        <div class="lg:col-span-5">
-          <h2
-            class="text-[clamp(1.6rem,2.5vw,2.15rem)] font-bold leading-tight tracking-[-0.02em]"
-            style="color: var(--ink);"
-          >
-            {content.controlCenter.heading}
-          </h2>
-          <p
-            class="mt-4 text-base leading-relaxed"
-            style="color: var(--slate);"
-          >
-            {content.controlCenter.lead}
-          </p>
-
-          <ul
-            class="mt-6 space-y-3 border-t pt-6 text-sm leading-relaxed"
-            style="border-color: var(--line); color: var(--ink);"
-          >
-            {
-              content.controlCenter.points.map((point) => (
-                <li class="flex items-start gap-2.5">
-                  <span
-                    class="mt-2 inline-block h-1.5 w-1.5 shrink-0 rounded-full"
-                    style="background-color: var(--cobalt);"
-                  />
-                  <span>{point}</span>
-                </li>
-              ))
-            }
-          </ul>
+        <div class="flex flex-col lg:col-span-8">
+          <ControlCenterMockup client:visible locale={locale} />
         </div>
-
-        <figure class="lg:col-span-7">
-          <div
-            class="overflow-hidden rounded-xl border"
-            style="border-color: var(--line);"
-          >
-            <Image
-              src={controlLight}
-              alt={content.controlCenter.caption}
-              class="block h-auto w-full dark:hidden"
-            />
-            <Image
-              src={controlDark}
-              alt={content.controlCenter.caption}
-              class="hidden h-auto w-full dark:block"
-            />
-          </div>
-          <figcaption
-            class="mt-3 text-xs leading-relaxed"
-            style="color: var(--muted);"
-          >
-            {content.controlCenter.caption}
-          </figcaption>
-        </figure>
       </div>
     </div>
   </section>
 
-  <!-- 7. Install, Platform Compatibility & Roadmap -->
+  <!-- 6. Quick Install + Compatibility & Roadmap -->
   <section
     id="install"
-    class="scroll-mt-20 py-18 sm:py-22"
-    style="background-color: var(--paper);"
+    class="scroll-mt-20 py-24 sm:py-28"
+    style="background-color: var(--surface);"
   >
-    <div class="mx-auto max-w-6xl px-5 sm:px-8">
-      <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div class="max-w-[60ch]">
-          <h2
-            class="text-[clamp(1.6rem,2.5vw,2.15rem)] font-bold leading-tight tracking-[-0.02em]"
-            style="color: var(--ink);"
-          >
-            {content.install.heading}
-          </h2>
-          <p
-            class="mt-3 text-base leading-relaxed"
-            style="color: var(--slate);"
-          >
-            {content.install.lead}
-          </p>
-        </div>
+    <div class="mx-auto max-w-6xl px-6 sm:px-8">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <h2
+          class="section-title text-[clamp(1.6rem,2.6vw,2.15rem)]"
+          style="color: var(--ink);"
+        >
+          {content.install.heading}
+        </h2>
 
         <a
           href={GITHUB_RELEASES}
@@ -573,7 +358,7 @@ const { content, locale } = Astro.props;
         </a>
       </div>
 
-      <div class="mt-8">
+      <div class="mt-10">
         <InstallTabs
           client:visible
           tabs={content.install.tabs}
@@ -582,10 +367,9 @@ const { content, locale } = Astro.props;
         />
       </div>
 
-      <!-- Compatibility & Roadmap split -->
       <div class="mt-16 grid gap-12 lg:grid-cols-12">
         <div class="lg:col-span-6">
-          <h3 class="text-lg font-semibold" style="color: var(--ink);">
+          <h3 class="text-base font-semibold" style="color: var(--ink);">
             {content.install.compatHeading}
           </h3>
           <div
@@ -594,25 +378,19 @@ const { content, locale } = Astro.props;
           >
             {
               content.install.compatRows.map((row) => (
-                <div
-                  class="py-3.5"
-                  style="border-color: var(--line);"
-                >
+                <div class="py-3.5" style="border-color: var(--line);">
                   <div class="flex items-baseline justify-between gap-3">
-                    <span
-                      class="text-sm font-medium"
-                      style="color: var(--ink);"
-                    >
+                    <span class="text-sm font-medium" style="color: var(--ink);">
                       {row.platform}
                     </span>
                     <span
-                      class="shrink-0 rounded px-2 py-0.5 text-xs font-medium"
+                      class="shrink-0 text-xs font-medium"
                       style={
                         row.status === "full"
-                          ? "background-color: var(--emerald-soft); color: var(--emerald);"
+                          ? "color: var(--emerald);"
                           : row.status === "planned"
-                            ? "background-color: var(--cobalt-soft); color: var(--cobalt);"
-                            : "background-color: var(--surface); color: var(--slate);"
+                            ? "color: var(--cobalt);"
+                            : "color: var(--muted);"
                       }
                     >
                       {row.statusLabel}
@@ -628,7 +406,7 @@ const { content, locale } = Astro.props;
         </div>
 
         <div class="lg:col-span-6">
-          <h3 class="text-lg font-semibold" style="color: var(--ink);">
+          <h3 class="text-base font-semibold" style="color: var(--ink);">
             {content.install.roadmapHeading}
           </h3>
           <ol
@@ -639,11 +417,8 @@ const { content, locale } = Astro.props;
               content.install.roadmapPhases.map((item) => (
                 <li class="py-3.5" style="border-color: var(--line);">
                   <div class="flex items-baseline justify-between gap-3">
-                    <span
-                      class="text-sm font-semibold"
-                      style="color: var(--ink);"
-                    >
-                      {item.phase}: {item.title}
+                    <span class="text-sm font-medium" style="color: var(--ink);">
+                      {item.phase} {item.title}
                     </span>
                     <span
                       class="shrink-0 text-xs font-medium"
@@ -658,10 +433,7 @@ const { content, locale } = Astro.props;
                       {item.statusLabel}
                     </span>
                   </div>
-                  <p
-                    class="mt-1 text-xs leading-relaxed"
-                    style="color: var(--slate);"
-                  >
+                  <p class="mt-1 text-xs" style="color: var(--slate);">
                     {item.detail}
                   </p>
                 </li>

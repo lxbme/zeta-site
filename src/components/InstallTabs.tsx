@@ -29,13 +29,7 @@ export default function InstallTabs({
   };
 
   return (
-    <div
-      className="overflow-hidden rounded-xl border"
-      style={{
-        backgroundColor: "var(--paper)",
-        borderColor: "var(--line)",
-      }}
-    >
+    <div className="soft-card overflow-hidden">
       <div
         className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5"
         style={{
@@ -96,10 +90,10 @@ export default function InstallTabs({
         </p>
 
         <pre
-          className="overflow-x-auto rounded-lg border p-4 font-mono text-[13px] leading-relaxed"
+          className="overflow-x-auto rounded-xl border p-4 font-mono text-[13px] leading-relaxed"
           style={{
-            backgroundColor: "var(--band-dark-bg)",
-            borderColor: "var(--band-dark-line)",
+            backgroundColor: "var(--code-bg)",
+            borderColor: "var(--code-border)",
             color: "#e6ecf8",
           }}
         >

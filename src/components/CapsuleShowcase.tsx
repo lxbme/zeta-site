@@ -1,204 +1,260 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Check, Copy } from "lucide-react";
+import ZetaCapsule, {
+  CAPSULE_THEME_ORDER,
+  ZETA_CAPSULE_THEMES,
+  type CapsuleThemeId,
+} from "./ZetaCapsule";
 
-interface CapsulePreset {
-  id: string;
-  label: string;
-  bg: string;
-  border: string;
-  text: string;
-  muted: string;
-  pillBg: string;
-  pillText: string;
-  stageBg: string;
-}
-
-const PRESETS: CapsulePreset[] = [
-  {
-    id: "macos-light",
-    label: "macos-light",
-    bg: "#ffffff",
-    border: "#d8dee9",
-    text: "#1e2430",
-    muted: "#7b8499",
-    pillBg: "#3b82f6",
-    pillText: "#ffffff",
-    stageBg: "#eef2f8",
-  },
-  {
-    id: "macos-dark",
-    label: "macos-dark",
-    bg: "#242730",
-    border: "#383d4a",
-    text: "#e5e9f2",
-    muted: "#8891a4",
-    pillBg: "#3b82f6",
-    pillText: "#ffffff",
-    stageBg: "#151821",
-  },
-  {
-    id: "catppuccin-mocha",
-    label: "catppuccin-mocha",
-    bg: "#1e1e2e",
-    border: "#45475a",
-    text: "#cdd6f4",
-    muted: "#9399b2",
-    pillBg: "#89b4fa",
-    pillText: "#11111b",
-    stageBg: "#141421",
-  },
-  {
-    id: "catppuccin-latte",
-    label: "catppuccin-latte",
-    bg: "#eff1f5",
-    border: "#ccd0da",
-    text: "#4c4f69",
-    muted: "#7c7f93",
-    pillBg: "#1e66f5",
-    pillText: "#ffffff",
-    stageBg: "#e4e8f0",
-  },
-  {
-    id: "tokyo-night",
-    label: "tokyo-night",
-    bg: "#1a1b26",
-    border: "#3b4261",
-    text: "#c0caf5",
-    muted: "#7aa2f7",
-    pillBg: "#7aa2f7",
-    pillText: "#15161e",
-    stageBg: "#12131c",
-  },
-];
+type StateMode = "candidates" | "stream" | "semantic" | "privacy";
 
 interface CapsuleShowcaseProps {
-  sampleLabel: string;
-  candidates: string[];
-  cliLabel: string;
-  promptHint: string;
+  locale: "en" | "zh";
 }
 
-export default function CapsuleShowcase({
-  sampleLabel,
-  candidates,
-  cliLabel,
-  promptHint,
-}: CapsuleShowcaseProps) {
-  const [presetIdx, setPresetIdx] = useState(0);
-  const [selectedCandidate, setSelectedCandidate] = useState(0);
-  const preset = PRESETS[presetIdx];
+export default function CapsuleShowcase({ locale }: CapsuleShowcaseProps) {
+  const isZh = locale === "zh";
+  const [themeId, setThemeId] = useState<CapsuleThemeId>("macos-light");
+  const [userPickedTheme, setUserPickedTheme] = useState(false);
+  const [stateMode, setStateMode] = useState<StateMode>("candidates");
+  const [selectedCand, setSelectedCand] = useState(0);
+  const [semanticAccepted, setSemanticAccepted] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  // Sync default capsule preset with page light/dark mode until user explicitly picks one
+  useEffect(() => {
+    const sync = () => {
+      if (userPickedTheme) return;
+      const dark = document.documentElement.classList.contains("dark");
+      setThemeId(dark ? "macos-dark" : "macos-light");
+    };
+    sync();
+    const obs = new MutationObserver(sync);
+    obs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    return () => obs.disconnect();
+  }, [userPickedTheme]);
+
+  const theme = ZETA_CAPSULE_THEMES[themeId];
+  const cliCommand = `zeta-cli theme preset ${themeId}`;
+
+  const stateTabs: { id: StateMode; label: string }[] = isZh
+    ? [
+        { id: "candidates", label: "同音候选条" },
+        { id: "stream", label: "替换后轻提示" },
+        { id: "semantic", label: "L3 语义建议" },
+        { id: "privacy", label: "密码框隐私直通" },
+      ]
+    : [
+        { id: "candidates", label: "Candidates" },
+        { id: "stream", label: "Stream hint" },
+        { id: "semantic", label: "L3 semantic" },
+        { id: "privacy", label: "Privacy bypass" },
+      ];
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(cliCommand);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   return (
     <div
-      className="overflow-hidden rounded-xl border"
-      style={{
-        backgroundColor: "var(--paper)",
-        borderColor: "var(--line)",
-      }}
+      className="soft-card overflow-hidden"
     >
-      {/* Preview stage */}
+      {/* Top toolbar: state tabs left, geometry spec right */}
       <div
-        className="flex flex-col items-center justify-center gap-4 px-5 py-10 transition-colors"
-        style={{ backgroundColor: preset.stageBg }}
-      >
-        <span
-          className="text-xs font-medium"
-          style={{ color: preset.muted }}
-        >
-          {sampleLabel}
-        </span>
-
-        <div
-          className="inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-full border px-2 py-1.5 shadow-lg transition-colors"
-          style={{
-            backgroundColor: preset.bg,
-            borderColor: preset.border,
-          }}
-        >
-          {candidates.map((word, index) => {
-            const active = index === selectedCandidate;
-            return (
-              <button
-                key={word}
-                type="button"
-                onClick={() => setSelectedCandidate(index)}
-                className="cursor-pointer rounded-full px-3 py-1 text-sm font-medium transition-colors"
-                style={{
-                  backgroundColor: active ? preset.pillBg : "transparent",
-                  color: active ? preset.pillText : preset.text,
-                }}
-              >
-                <span className="mr-1.5 text-xs tabular-nums opacity-75">
-                  {index + 1}
-                </span>
-                {word}
-              </button>
-            );
-          })}
-          <span
-            className="ml-1 border-l pl-2.5 pr-2 text-xs tabular-nums"
-            style={{
-              borderColor: preset.border,
-              color: preset.muted,
-            }}
-          >
-            &lt; 1/3 &gt;
-          </span>
-        </div>
-      </div>
-
-      {/* Theme preset selector */}
-      <div
-        className="border-t p-4"
+        className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5"
         style={{
           borderColor: "var(--line)",
           backgroundColor: "var(--paper)",
         }}
       >
-        <div className="mb-2.5 flex items-center justify-between text-xs">
-          <span style={{ color: "var(--slate)" }}>{promptHint}</span>
-          <span style={{ color: "var(--muted)" }}>{cliLabel}</span>
-        </div>
-
-        <div className="flex flex-wrap gap-1.5">
-          {PRESETS.map((item, index) => {
-            const active = index === presetIdx;
+        <div
+          className="inline-flex flex-wrap items-center gap-1 rounded-lg p-1"
+          style={{ backgroundColor: "var(--surface)" }}
+          role="tablist"
+        >
+          {stateTabs.map((tab) => {
+            const active = tab.id === stateMode;
             return (
               <button
-                key={item.id}
+                key={tab.id}
                 type="button"
-                onClick={() => setPresetIdx(index)}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-2.5 py-1.5 font-mono text-xs transition-colors"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setStateMode(tab.id);
+                  setSemanticAccepted(false);
+                }}
+                className="cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors"
                 style={{
-                  backgroundColor: active
-                    ? "var(--cobalt-soft)"
-                    : "var(--surface)",
-                  borderColor: active ? "var(--cobalt)" : "var(--line)",
-                  color: active ? "var(--cobalt)" : "var(--ink)",
+                  backgroundColor: active ? "var(--paper)" : "transparent",
+                  color: active ? "var(--ink)" : "var(--slate)",
+                  boxShadow: active
+                    ? "0 1px 2px rgba(15,23,42,0.08)"
+                    : "none",
                 }}
               >
-                <span
-                  className="inline-block h-2.5 w-2.5 rounded-full border"
-                  style={{
-                    backgroundColor: item.bg,
-                    borderColor: item.pillBg,
-                  }}
-                />
-                {item.label}
+                {tab.label}
               </button>
             );
           })}
         </div>
 
+        <span
+          className="font-mono text-xs tabular-nums"
+          style={{ color: "var(--muted)" }}
+        >
+          {isZh
+            ? `圆角 ${theme.borderRadius}px · 内嵌 ${theme.paddingY}px · Cairo/Pango 2x`
+            : `Radius ${theme.borderRadius}px · Inset ${theme.paddingY}px · Cairo/Pango 2x`}
+        </span>
+      </div>
+
+      {/* Wallpaper-lit real Wayland floating stage */}
+      <div
+        className="relative flex min-h-[240px] flex-col items-center justify-center px-6 py-14 transition-all duration-300 sm:min-h-[268px]"
+        style={{ background: theme.backdropGradient }}
+      >
         <div
-          className="mt-3 overflow-x-auto rounded-md border px-3 py-2 font-mono text-xs"
+          className="mb-4 flex items-center gap-1.5 font-mono text-xs"
           style={{
-            backgroundColor: "var(--surface)",
-            borderColor: "var(--line)",
-            color: "var(--ink)",
+            color: theme.isLight
+              ? "rgba(20, 25, 37, 0.45)"
+              : "rgba(238, 242, 248, 0.45)",
           }}
         >
-          <code>zeta-cli theme preset {preset.id}</code>
+          {stateMode === "candidates" && (
+            <>
+              <span>huanying</span>
+              <span
+                className="inline-block h-3.5 w-[1.5px]"
+                style={{ backgroundColor: theme.accentColor }}
+              />
+            </>
+          )}
+          {stateMode === "stream" && <span>// shangchuandaoGithub ␣</span>}
+          {stateMode === "semantic" && (
+            <span>
+              {semanticAccepted
+                ? "这是一套真正无感方案"
+                : "这是一套真正无赶方案"}
+            </span>
+          )}
+          {stateMode === "privacy" && <span>sudo password: ••••••••</span>}
         </div>
+
+        <div className="max-w-full">
+          {stateMode === "candidates" && (
+            <ZetaCapsule
+              variant="candidates"
+              themeId={themeId}
+              candidates={["欢迎你下载体验", "欢迎你", "欢迎", "幻影", "寰映"]}
+              selectedIndex={selectedCand}
+              onSelect={setSelectedCand}
+              pageLabel="1/3"
+            />
+          )}
+
+          {stateMode === "stream" && (
+            <ZetaCapsule
+              variant="stream"
+              themeId={themeId}
+              committedText="上传到 Github"
+              altCandidate="上传到 GitHub"
+              onTab={() => setStateMode("candidates")}
+            />
+          )}
+
+          {stateMode === "semantic" && (
+            <ZetaCapsule
+              variant="semantic"
+              themeId={themeId}
+              oldText="无赶方案"
+              newText="无感方案"
+              accepted={semanticAccepted}
+              onAction={() => setSemanticAccepted((prev) => !prev)}
+            />
+          )}
+
+          {stateMode === "privacy" && (
+            <ZetaCapsule
+              variant="privacy"
+              themeId={themeId}
+              label={isZh ? "隐私直通" : "Privacy bypass"}
+              detail={isZh ? "零缓冲 · 零模型" : "Zero buffer · Zero LLM"}
+            />
+          )}
+        </div>
+      </div>
+
+      {/* Bottom aligned single-row preset bar + non-wrapping CLI chip */}
+      <div
+        className="flex flex-col gap-3 border-t px-5 py-3.5 lg:flex-row lg:items-center lg:justify-between"
+        style={{
+          borderColor: "var(--line)",
+          backgroundColor: "var(--surface-raised)",
+        }}
+      >
+        <div className="flex flex-wrap items-center gap-1.5">
+          {CAPSULE_THEME_ORDER.map((id) => {
+            const preset = ZETA_CAPSULE_THEMES[id];
+            const active = id === themeId;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  setUserPickedTheme(true);
+                  setThemeId(id);
+                }}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11.5px] whitespace-nowrap transition-all"
+                style={{
+                  backgroundColor: active ? "var(--ink)" : "var(--surface)",
+                  borderColor: active ? "var(--ink)" : "var(--line)",
+                  color: active ? "var(--paper)" : "var(--slate)",
+                }}
+              >
+                <span
+                  className="inline-block h-2 w-2 shrink-0 rounded-full"
+                  style={{
+                    backgroundColor: preset.background.slice(0, 7),
+                    boxShadow: `inset 0 0 0 1.5px ${preset.accentColor}`,
+                  }}
+                />
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-2 self-start rounded-full border px-3 py-1 font-mono text-[11.5px] whitespace-nowrap transition-colors lg:self-auto"
+          style={{
+            backgroundColor: "var(--surface)",
+            borderColor: copied ? "var(--emerald)" : "var(--line)",
+            color: copied ? "var(--emerald)" : "var(--slate)",
+          }}
+        >
+          <code>{cliCommand}</code>
+          {copied ? (
+            <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          ) : (
+            <Copy
+              className="h-3.5 w-3.5 shrink-0 opacity-70"
+              aria-hidden="true"
+            />
+          )}
+        </button>
       </div>
     </div>
   );

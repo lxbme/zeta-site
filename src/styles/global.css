@@ -2,63 +2,68 @@
 @import "@fontsource/ibm-plex-sans/latin-400.css";
 @import "@fontsource/ibm-plex-sans/latin-500.css";
 @import "@fontsource/ibm-plex-sans/latin-600.css";
-@import "@fontsource/ibm-plex-sans/latin-700.css";
 @import "@fontsource/ibm-plex-mono/latin-400.css";
 @import "@fontsource/ibm-plex-mono/latin-500.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --paper: #ffffff;
+  /* Draft C Signature Daylight Porcelain Palette */
+  --paper: #fcfdfe;
   --surface: #f4f6fa;
   --surface-raised: #ffffff;
-  --ink: #141925;
-  --slate: #525c70;
-  --muted: #687387;
-  --cobalt: #2563eb;
-  --cobalt-hover: #1d4ed8;
-  --cobalt-soft: #eff4ff;
-  --violet: #6d28d9;
-  --emerald: #047857;
-  --emerald-soft: #ecfdf5;
-  --line: #e2e7f0;
-  --line-strong: #cbd3e1;
-  --window-chrome: #eef2f7;
+  --ink: #171a24;
+  --slate: #566176;
+  --muted: #8490a6;
+  --cobalt: #3b76f6;
+  --cobalt-hover: #2563eb;
+  --cobalt-soft: rgba(59, 118, 246, 0.09);
+  --violet: #7c3aed;
+  --emerald: #059669;
+  --emerald-soft: rgba(5, 150, 105, 0.09);
+  --line: rgba(23, 26, 36, 0.075);
+  --line-strong: rgba(23, 26, 36, 0.14);
+  --window-chrome: #f8f9fc;
+  --code-bg: #141824;
+  --code-border: rgba(255, 255, 255, 0.08);
 
-  --band-dark-bg: #141925;
-  --band-dark-surface: #1c2333;
-  --band-dark-ink: #f3f6fb;
-  --band-dark-slate: #a3aec4;
-  --band-dark-line: #293349;
+  /* Syntax colors for daylight paper editor */
+  --syn-kw: #5a4fcf;
+  --syn-fn: #2563eb;
+  --syn-str: #0d8a5e;
+  --syn-muted: #8e99ae;
 
-  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "PingFang SC",
-    "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
-    Consolas, monospace;
+  --font-sans: "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB",
+    "Noto Sans CJK SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --font-mono: "IBM Plex Mono", "Maple Mono CN", ui-monospace, SFMono-Regular,
+    Menlo, Monaco, Consolas, monospace;
 }
 
 html.dark {
-  --paper: #131722;
-  --surface: #1b2130;
-  --surface-raised: #1f2637;
-  --ink: #eef2f8;
-  --slate: #98a3b8;
-  --muted: #7f8ca4;
-  --cobalt: #60a5fa;
-  --cobalt-hover: #3b82f6;
-  --cobalt-soft: rgba(59, 130, 246, 0.14);
+  /* Handcrafted Deep Ink Dark Pair */
+  --paper: #10131c;
+  --surface: #161b27;
+  --surface-raised: #1a202f;
+  --ink: #f1f4fa;
+  --slate: #98a4ba;
+  --muted: #6f7c94;
+  --cobalt: #5c92ff;
+  --cobalt-hover: #3b76f6;
+  --cobalt-soft: rgba(92, 146, 255, 0.14);
   --violet: #a78bfa;
   --emerald: #34d399;
   --emerald-soft: rgba(52, 211, 153, 0.12);
-  --line: #283146;
-  --line-strong: #37435e;
-  --window-chrome: #181e2c;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --window-chrome: #151a26;
+  --code-bg: #0c0f17;
+  --code-border: rgba(255, 255, 255, 0.08);
 
-  --band-dark-bg: #0e121b;
-  --band-dark-surface: #161c2a;
-  --band-dark-ink: #f3f6fb;
-  --band-dark-slate: #98a4bc;
-  --band-dark-line: #242d42;
+  --syn-kw: #b89aff;
+  --syn-fn: #7cb4ff;
+  --syn-str: #5eead4;
+  --syn-muted: #64718a;
 }
 
 @layer base {
@@ -75,7 +80,11 @@ html.dark {
     margin: 0;
     background-color: var(--paper);
     color: var(--ink);
-    line-height: 1.6;
+    line-height: 1.65;
+  }
+
+  html[lang="zh-CN"] body {
+    line-height: 1.75;
   }
 
   code,
@@ -88,61 +97,166 @@ html.dark {
   button:focus-visible {
     outline: 2px solid var(--cobalt);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
+}
+
+/* Optical display typography tuned distinctly for Latin vs Simplified Chinese */
+.display-tagline {
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+}
+
+html[lang="zh-CN"] .display-tagline {
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+
+.section-title {
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.2;
+}
+
+html[lang="zh-CN"] .section-title {
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  line-height: 1.32;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
+/* Serene porcelain paper sheet elevation */
+.paper-sheet {
+  background-color: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 1px 3px rgba(15, 23, 42, 0.03),
+    0 14px 36px -14px rgba(15, 23, 42, 0.08),
+    0 34px 72px -28px rgba(59, 118, 246, 0.11);
+}
+
+html.dark .paper-sheet {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 1px 3px rgba(0, 0, 0, 0.3),
+    0 18px 44px -14px rgba(0, 0, 0, 0.55),
+    0 34px 76px -28px rgba(92, 146, 255, 0.14);
+}
+
+.soft-card {
+  background-color: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 2px 12px -4px rgba(15, 23, 42, 0.04);
+}
+
+html.dark .soft-card {
+  box-shadow: 0 4px 18px -6px rgba(0, 0, 0, 0.35);
+}
+
+/* Soft porcelain-mist / dusk-aurora Hero ambient clouds */
+.hero-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(92px);
+  will-change: transform, opacity;
+}
+
+.hero-orb-blue {
+  top: -130px;
+  left: 16%;
+  width: 620px;
+  height: 440px;
+  background: radial-gradient(
+    circle,
+    rgba(110, 178, 255, 0.28) 0%,
+    rgba(110, 178, 255, 0) 70%
+  );
+  animation: orb-drift-a 18s ease-in-out infinite alternate;
+}
+
+.hero-orb-violet {
+  top: 20px;
+  right: 14%;
+  width: 560px;
+  height: 440px;
+  background: radial-gradient(
+    circle,
+    rgba(206, 162, 255, 0.24) 0%,
+    rgba(206, 162, 255, 0) 70%
+  );
+  animation: orb-drift-b 22s ease-in-out infinite alternate;
+}
+
+html.dark .hero-orb-blue {
+  background: radial-gradient(
+    circle,
+    rgba(92, 146, 255, 0.22) 0%,
+    rgba(92, 146, 255, 0) 70%
+  );
+}
+
+html.dark .hero-orb-violet {
+  background: radial-gradient(
+    circle,
+    rgba(167, 139, 250, 0.18) 0%,
+    rgba(167, 139, 250, 0) 70%
+  );
+}
+
+@keyframes orb-drift-a {
+  0% {
+    transform: translate3d(-28px, 0, 0) scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(44px, 28px, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes orb-drift-b {
+  0% {
+    transform: translate3d(24px, -12px, 0) scale(1.04);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(-40px, 32px, 0) scale(0.96);
+    opacity: 1;
+  }
+}
+
 .kbd-cap {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.5rem;
-  height: 1.45rem;
-  padding: 0 0.42rem;
+  min-width: 1.45rem;
+  height: 1.4rem;
+  padding: 0 0.44rem;
   border-radius: 5px;
   border: 1px solid var(--line-strong);
-  background: var(--paper);
+  background: var(--surface-raised);
   box-shadow: 0 1px 0 var(--line-strong);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 500;
   color: var(--ink);
   line-height: 1;
   white-space: nowrap;
 }
 
-.kbd-cap-dark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.5rem;
-  height: 1.45rem;
-  padding: 0 0.42rem;
-  border-radius: 5px;
-  border: 1px solid #39445e;
-  background: #222a3d;
-  box-shadow: 0 1px 0 #0a0d14;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  color: #e6ecf8;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.workbench-window {
-  background: var(--surface-raised);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: 0 16px 40px -24px rgba(15, 23, 42, 0.28);
-}
-
-html.dark .workbench-window {
-  box-shadow: 0 20px 48px -24px rgba(0, 0, 0, 0.65);
+.kbd-pressed {
+  transform: translateY(1px) scale(0.95);
+  border-color: var(--cobalt);
+  color: var(--cobalt);
+  box-shadow: 0 0 0 2px var(--cobalt-soft);
 }
 
 @keyframes caret-blink {
@@ -159,17 +273,51 @@ html.dark .workbench-window {
 .typing-caret {
   display: inline-block;
   width: 2px;
-  height: 1.15em;
-  vertical-align: -0.18em;
+  height: 1.08em;
+  margin-left: 1.5px;
+  vertical-align: -0.16em;
+  border-radius: 1px;
   background-color: var(--cobalt);
   animation: caret-blink 1.05s steps(1) infinite;
+}
+
+@keyframes stream-wash {
+  0% {
+    background-color: rgba(80, 133, 251, 0.24);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.stream-flash {
+  animation: stream-wash 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes capsule-spring {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.capsule-enter {
+  animation: capsule-spring 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .typing-caret {
+  .hero-orb-blue,
+  .hero-orb-violet,
+  .typing-caret,
+  .stream-flash,
+  .capsule-enter {
     animation: none;
   }
 }

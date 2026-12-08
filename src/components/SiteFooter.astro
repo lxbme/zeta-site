@@ -1,6 +1,4 @@
 ---
-import { Image } from "astro:assets";
-import zetaIcon from "../assets/zeta-icon.png";
 import {
   GITHUB_ARCH_DOC,
   GITHUB_ISSUES,
@@ -11,6 +9,7 @@ import {
   type Locale,
   type SiteContent,
 } from "../i18n/content";
+import ZetaMark from "./ZetaMark.astro";
 
 interface Props {
   content: SiteContent;
@@ -22,38 +21,29 @@ const isZh = locale === "zh";
 ---
 
 <footer
-  class="border-t py-14"
-  style="background-color: var(--surface); border-color: var(--line);"
+  class="border-t py-16"
+  style="background-color: var(--paper); border-color: var(--line);"
 >
-  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+  <div class="mx-auto max-w-6xl px-6 sm:px-8">
     <div class="grid gap-10 md:grid-cols-12">
       <div class="md:col-span-5">
         <div class="flex items-center gap-2.5">
-          <Image
-            src={zetaIcon}
-            alt="Zeta"
-            width={24}
-            height={24}
-            class="h-6 w-6 rounded"
-          />
-          <span class="text-base font-semibold" style="color: var(--ink);">
+          <ZetaMark size={22} />
+          <span class="text-sm font-semibold" style="color: var(--ink);">
             Zeta
           </span>
         </div>
-        <p
-          class="mt-3 max-w-[40ch] text-sm leading-relaxed"
-          style="color: var(--slate);"
-        >
+        <p class="mt-3 max-w-[36ch] text-sm" style="color: var(--slate);">
           {content.footer.tagline}
         </p>
-        <p class="mt-4 text-xs" style="color: var(--muted);">
+        <p class="mt-4 font-mono text-xs" style="color: var(--muted);">
           {content.footer.acknowledgments}
         </p>
       </div>
 
       <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
         <div>
-          <h3 class="text-sm font-semibold" style="color: var(--ink);">
+          <h3 class="text-xs font-semibold" style="color: var(--ink);">
             {content.footer.colProject}
           </h3>
           <ul class="mt-3 space-y-2.5 text-sm" style="color: var(--slate);">
@@ -74,7 +64,7 @@ const isZh = locale === "zh";
                 rel="noreferrer"
                 class="hover:text-[var(--ink)]"
               >
-                Releases (v0.1.0)
+                Releases
               </a>
             </li>
             <li>
@@ -91,7 +81,7 @@ const isZh = locale === "zh";
         </div>
 
         <div>
-          <h3 class="text-sm font-semibold" style="color: var(--ink);">
+          <h3 class="text-xs font-semibold" style="color: var(--ink);">
             {content.footer.colDocs}
           </h3>
           <ul class="mt-3 space-y-2.5 text-sm" style="color: var(--slate);">
@@ -124,7 +114,7 @@ const isZh = locale === "zh";
         </div>
 
         <div>
-          <h3 class="text-sm font-semibold" style="color: var(--ink);">
+          <h3 class="text-xs font-semibold" style="color: var(--ink);">
             {content.footer.colCommunity}
           </h3>
           <ul class="mt-3 space-y-2.5 text-sm" style="color: var(--slate);">
@@ -147,10 +137,7 @@ const isZh = locale === "zh";
               </a>
             </li>
             <li>
-              <a
-                href="https://zetatype.com"
-                class="hover:text-[var(--ink)]"
-              >
+              <a href="https://zetatype.com" class="hover:text-[var(--ink)]">
                 zetatype.com
               </a>
             </li>
@@ -160,11 +147,11 @@ const isZh = locale === "zh";
     </div>
 
     <div
-      class="mt-10 flex flex-col justify-between gap-2 border-t pt-6 text-xs sm:flex-row"
+      class="mt-12 flex flex-col justify-between gap-2 border-t pt-6 text-xs sm:flex-row"
       style="border-color: var(--line); color: var(--muted);"
     >
       <span>{content.footer.licenseNote}</span>
-      <span>Zeta (zetatype.com)</span>
+      <span>zetatype.com</span>
     </div>
   </div>
 </footer>

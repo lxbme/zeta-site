@@ -136,14 +136,14 @@ export const contentByLocale: Record<Locale, SiteContent> = {
       privacy: "Privacy",
       install: "Install",
       github: "GitHub",
-      downloadCta: "Install v0.1.0",
+      downloadCta: "Install v0.1.1",
       themeToggleLabel: "Switch light or dark theme",
     },
     hero: {
       tagline: "Code and Chinese, effortless as paper.",
       subtitle:
         "Offline-first Rust input method for Linux Wayland. Native English under 1 ms; Chinese appears in-place on Space.",
-      primaryCta: "Install v0.1.0",
+      primaryCta: "Install v0.1.1",
       secondaryCta: "GitHub",
       scenarios: [
         {
@@ -188,7 +188,7 @@ export const contentByLocale: Record<Locale, SiteContent> = {
           label: "Unspaced mixed",
           docTitle: "notes.md",
           modeTag: "MixedSplit",
-          contextLines: [{ kind: "muted", text: "## Release v0.1.0" }],
+          contextLines: [{ kind: "muted", text: "## Release v0.1.1" }],
           linePrefix: "- ",
           rawInput: "xiufule zhege bug shangchuandaoGithub",
           committedText: "修复了这个 bug 上传到 Github",
@@ -336,13 +336,13 @@ export const contentByLocale: Record<Locale, SiteContent> = {
           label: "Linux tarball",
           summary: "Manual install from GitHub Releases prebuilt x86_64 archives (~/.local).",
           code: `# 1. Core IME (pass --prefix /usr/local for system-wide)
-tar -xzf zeta-v0.1.0-linux-x86_64.tar.gz
-cd zeta-v0.1.0-linux-x86_64
+tar -xzf zeta-v0.1.1-linux-x86_64.tar.gz
+cd zeta-v0.1.1-linux-x86_64
 ./install.sh
 
 # 2. Optional: Desktop Control Center GUI
-tar -xzf zeta-gui-v0.1.0-linux-x86_64.tar.gz
-cd zeta-gui-v0.1.0-linux-x86_64
+tar -xzf zeta-gui-v0.1.1-linux-x86_64.tar.gz
+cd zeta-gui-v0.1.1-linux-x86_64
 ./install.sh`,
           note: "Runtime deps: librime, libxkbcommon, wayland, cairo, pango (plus webkit2gtk-4.1 & gtk3 for zeta-gui).",
         },
@@ -461,14 +461,14 @@ zeta-cli doctor`,
       privacy: "隐私与控制",
       install: "安装",
       github: "GitHub",
-      downloadCta: "下载 v0.1.0",
+      downloadCta: "下载 v0.1.1",
       themeToggleLabel: "切换浅色或深色主题",
     },
     hero: {
       tagline: "代码与中文，如纸面般顺滑。",
       subtitle:
         "纯 Rust 原生 Wayland 输入法。英文低于 1 ms 直通，按下空格，中文原地浮现。",
-      primaryCta: "安装 v0.1.0",
+      primaryCta: "安装 v0.1.1",
       secondaryCta: "GitHub",
       scenarios: [
         {
@@ -513,7 +513,7 @@ zeta-cli doctor`,
           label: "无空格混输",
           docTitle: "Release Notes",
           modeTag: "中英混合切分",
-          contextLines: [{ kind: "muted", text: "## v0.1.0 变更记录" }],
+          contextLines: [{ kind: "muted", text: "## v0.1.1 变更记录" }],
           linePrefix: "- ",
           rawInput: "xiufule zhege bug shangchuandaoGithub",
           committedText: "修复了这个 bug 上传到 Github",
@@ -661,13 +661,13 @@ zeta-cli doctor`,
           label: "Linux 预编译包",
           summary: "从 GitHub Releases 手动下载 x86_64 压缩包，默认装入 ~/.local。",
           code: `# 1. 安装核心输入法（传入 --prefix /usr/local 可全局安装）
-tar -xzf zeta-v0.1.0-linux-x86_64.tar.gz
-cd zeta-v0.1.0-linux-x86_64
+tar -xzf zeta-v0.1.1-linux-x86_64.tar.gz
+cd zeta-v0.1.1-linux-x86_64
 ./install.sh
 
 # 2. 可选：安装桌面控制中心 GUI
-tar -xzf zeta-gui-v0.1.0-linux-x86_64.tar.gz
-cd zeta-gui-v0.1.0-linux-x86_64
+tar -xzf zeta-gui-v0.1.1-linux-x86_64.tar.gz
+cd zeta-gui-v0.1.1-linux-x86_64
 ./install.sh`,
           note: "运行依赖：librime、libxkbcommon、wayland、cairo、pango（zeta-gui 另需 webkit2gtk-4.1 与 gtk3）。",
         },

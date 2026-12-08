@@ -83,7 +83,7 @@ export default function ControlCenterMockup({
           className="truncate font-mono text-xs"
           style={{ color: "var(--slate)" }}
         >
-          zeta-gui · v0.1.0
+          zeta-gui · v0.1.1
         </span>
         <span
           className="shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-medium"

@@ -63,11 +63,11 @@ export default function ArchitectureDiagram({
       ];
 
   return (
-    <div className="soft-card p-5 sm:p-7">
-      <div className="grid items-stretch gap-5 lg:grid-cols-12">
+    <div className="soft-card min-w-0 overflow-hidden p-4 sm:p-7">
+      <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
         {/* LEFT: INPUT PLANE */}
         <div
-          className="flex flex-col justify-between rounded-xl border p-5 lg:col-span-6"
+          className="flex min-w-0 flex-col justify-between rounded-xl border p-4 sm:p-5 lg:col-span-6"
           style={{
             backgroundColor: "var(--surface)",
             borderColor: "var(--line)",
@@ -163,7 +163,7 @@ export default function ArchitectureDiagram({
                     key={mod.title}
                     type="button"
                     onClick={() => setActiveTier(mod.id)}
-                    className="cursor-pointer rounded-lg border px-2.5 py-2 text-left transition-all"
+                    className="min-w-0 cursor-pointer rounded-lg border px-2 py-2 text-left transition-all sm:px-2.5"
                     style={{
                       backgroundColor: highlighted
                         ? "var(--cobalt-soft)"
@@ -192,11 +192,11 @@ export default function ArchitectureDiagram({
           <DownArrow />
 
           {/* Outputs */}
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-2.5">
             {outputs.map((out) => (
               <div
                 key={out.title}
-                className="rounded-lg border px-3 py-2.5 text-center"
+                className="min-w-0 rounded-lg border px-3 py-2.5 text-center"
                 style={{
                   backgroundColor: "var(--paper)",
                   borderColor: "var(--line)",
@@ -268,7 +268,7 @@ export default function ArchitectureDiagram({
 
         {/* RIGHT: CONTROL PLANE */}
         <div
-          className="flex flex-col justify-between rounded-xl border p-5 lg:col-span-5"
+          className="flex min-w-0 flex-col justify-between rounded-xl border p-4 sm:p-5 lg:col-span-5"
           style={{
             backgroundColor: "var(--surface)",
             borderColor: "var(--line)",
@@ -316,7 +316,7 @@ export default function ArchitectureDiagram({
               ).map((item) => (
                 <div
                   key={item}
-                  className="rounded-md border px-2 py-2 text-center font-mono text-[11px]"
+                  className="min-w-0 rounded-md border px-2 py-2 text-center font-mono text-[11px]"
                   style={{
                     backgroundColor: "var(--surface)",
                     borderColor: "var(--line)",
@@ -357,7 +357,7 @@ export default function ArchitectureDiagram({
               {["config / theme", "SQLite", "GGUF / Rime"].map((item) => (
                 <div
                   key={item}
-                  className="rounded-md border px-2 py-2 text-center font-mono text-[10.5px]"
+                  className="min-w-0 rounded-md border px-2 py-2 text-center font-mono text-[10.5px]"
                   style={{
                     backgroundColor: "var(--surface)",
                     borderColor: "var(--line)",
@@ -401,7 +401,7 @@ export default function ArchitectureDiagram({
               ).map((item) => (
                 <div
                   key={item}
-                  className="rounded-md border px-2 py-2 text-center font-mono text-[10.5px]"
+                  className="min-w-0 rounded-md border px-2 py-2 text-center font-mono text-[10.5px]"
                   style={{
                     backgroundColor: "var(--surface)",
                     borderColor: "var(--line)",

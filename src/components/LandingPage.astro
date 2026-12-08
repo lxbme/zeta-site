@@ -107,7 +107,7 @@ const { content, locale } = Astro.props;
         {content.moments.heading}
       </h2>
 
-      <div class="mt-12 grid gap-5 md:grid-cols-2">
+      <div class="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
         {
           content.moments.items.map((item) => (
             <div class="soft-card p-7 transition-colors hover:border-[var(--line-strong)] sm:p-8">
@@ -223,7 +223,7 @@ const { content, locale } = Astro.props;
         </a>
       </div>
 
-      <ol class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      <ol class="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {
           content.architecture.tiers.map((tier) => (
             <li
@@ -277,8 +277,8 @@ const { content, locale } = Astro.props;
     style="background-color: var(--paper);"
   >
     <div class="mx-auto max-w-6xl px-6 sm:px-8">
-      <div class="grid gap-12 lg:grid-cols-12 lg:items-stretch">
-        <div class="flex flex-col justify-between lg:col-span-4">
+      <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-stretch">
+        <div class="flex min-w-0 flex-col justify-between lg:col-span-4">
           <div>
             <h2
               class="section-title text-[clamp(1.6rem,2.4vw,2.05rem)]"
@@ -325,7 +325,7 @@ const { content, locale } = Astro.props;
           </div>
         </div>
 
-        <div class="flex flex-col lg:col-span-8">
+        <div class="flex min-w-0 flex-col lg:col-span-8">
           <ControlCenterMockup client:visible locale={locale} />
         </div>
       </div>
@@ -367,7 +367,7 @@ const { content, locale } = Astro.props;
         />
       </div>
 
-      <div class="mt-16 grid gap-12 lg:grid-cols-12">
+      <div class="mt-16 grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div class="lg:col-span-6">
           <h3 class="text-base font-semibold" style="color: var(--ink);">
             {content.install.compatHeading}

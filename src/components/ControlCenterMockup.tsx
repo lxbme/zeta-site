@@ -63,30 +63,30 @@ export default function ControlCenterMockup({
 
   return (
     <div
-      className="soft-card flex h-full flex-col overflow-hidden"
+      className="soft-card flex h-full w-full min-w-0 flex-col overflow-hidden"
       style={{ backgroundColor: "var(--surface-raised)" }}
     >
       {/* Window chrome */}
       <div
-        className="flex items-center justify-between border-b px-4 py-2.5"
+        className="flex items-center justify-between gap-2 border-b px-4 py-2.5"
         style={{
           borderColor: "var(--line)",
           backgroundColor: "var(--window-chrome)",
         }}
       >
-        <div className="flex items-center gap-2" aria-hidden="true">
+        <div className="flex shrink-0 items-center gap-2" aria-hidden="true">
           <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]/85" />
           <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]/85" />
           <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]/85" />
         </div>
         <span
-          className="font-mono text-xs"
+          className="truncate font-mono text-xs"
           style={{ color: "var(--slate)" }}
         >
           zeta-gui · v0.1.0
         </span>
         <span
-          className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+          className="shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-medium"
           style={{
             backgroundColor: "var(--cobalt-soft)",
             color: "var(--cobalt)",
@@ -96,23 +96,23 @@ export default function ControlCenterMockup({
         </span>
       </div>
 
-      <div className="grid flex-1 sm:grid-cols-12">
+      <div className="grid flex-1 grid-cols-1 sm:grid-cols-12">
         {/* Sidebar */}
         <div
-          className="flex flex-col justify-between border-b p-4 sm:col-span-4 sm:border-r sm:border-b-0"
+          className="flex min-w-0 flex-col justify-between border-b p-4 sm:col-span-4 sm:border-r sm:border-b-0"
           style={{
             borderColor: "var(--line)",
             backgroundColor: "var(--surface)",
           }}
         >
-          <div>
+          <div className="min-w-0">
             <div
               className="mb-3 px-2 text-[11px] font-semibold"
               style={{ color: "var(--muted)" }}
             >
               Zeta Control
             </div>
-            <div className="flex flex-row gap-1 overflow-x-auto sm:flex-col">
+            <div className="flex flex-wrap gap-1 sm:flex-col sm:flex-nowrap">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const active = tab === item.id;
@@ -166,13 +166,13 @@ export default function ControlCenterMockup({
         </div>
 
         {/* Main Content Pane */}
-        <div className="p-5 sm:col-span-8">
+        <div className="min-w-0 p-4 sm:col-span-8 sm:p-5">
           {tab === "models" && (
             <div className="space-y-4">
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {/* L2 Local Sidecar */}
                 <div
-                  className="rounded-xl border p-3.5"
+                  className="min-w-0 rounded-xl border p-3.5"
                   style={{
                     backgroundColor: "var(--surface)",
                     borderColor: "var(--line)",
@@ -211,7 +211,7 @@ export default function ControlCenterMockup({
                         Qwen3 1.7B (Q4_K_M)
                       </span>
                       <span
-                        className="text-[10px] font-medium"
+                        className="shrink-0 text-[10px] font-medium"
                         style={{ color: "var(--cobalt)" }}
                       >
                         Active
@@ -240,7 +240,7 @@ export default function ControlCenterMockup({
                         Qwen3 0.6B (Q4_K_M)
                       </span>
                       <span
-                        className="text-[10px]"
+                        className="shrink-0 text-[10px]"
                         style={{ color: "var(--muted)" }}
                       >
                         462 MB
@@ -251,7 +251,7 @@ export default function ControlCenterMockup({
 
                 {/* L3 Cloud Guardrails */}
                 <div
-                  className="flex flex-col justify-between rounded-xl border p-3.5"
+                  className="flex min-w-0 flex-col justify-between rounded-xl border p-3.5"
                   style={{
                     backgroundColor: "var(--surface)",
                     borderColor: "var(--line)",
@@ -323,13 +323,13 @@ export default function ControlCenterMockup({
 
               {/* Zero-Plaintext Telemetry Bar */}
               <div
-                className="rounded-xl border p-3.5"
+                className="min-w-0 rounded-xl border p-3.5"
                 style={{
                   backgroundColor: "var(--surface)",
                   borderColor: "var(--line)",
                 }}
               >
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs">
                   <span className="font-semibold" style={{ color: "var(--ink)" }}>
                     {isZh ? "本地零明文遥测" : "Zero-Plaintext Telemetry"}
                   </span>
@@ -337,7 +337,7 @@ export default function ControlCenterMockup({
                     {isZh ? "0 条明文记录" : "0 plaintext stored"}
                   </span>
                 </div>
-                <div className="mt-3 grid grid-cols-3 gap-2.5">
+                <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-2.5">
                   {[
                     {
                       label: "L0 Sync P50",
@@ -357,20 +357,20 @@ export default function ControlCenterMockup({
                   ].map((m) => (
                     <div
                       key={m.label}
-                      className="rounded-lg border px-3 py-2"
+                      className="min-w-0 rounded-lg border px-2 py-2 sm:px-3"
                       style={{
                         backgroundColor: "var(--paper)",
                         borderColor: "var(--line)",
                       }}
                     >
                       <div
-                        className="text-[10px]"
+                        className="text-[10px] leading-tight"
                         style={{ color: "var(--muted)" }}
                       >
                         {m.label}
                       </div>
                       <div
-                        className="mt-0.5 font-mono text-base font-semibold tabular-nums"
+                        className="mt-0.5 font-mono text-sm font-semibold whitespace-nowrap tabular-nums sm:text-base"
                         style={{ color: m.col }}
                       >
                         {m.val}
@@ -395,7 +395,7 @@ export default function ControlCenterMockup({
                 </div>
               </div>
               <div
-                className="flex flex-col items-center justify-center gap-4 rounded-xl border p-6"
+                className="flex min-w-0 flex-col items-center justify-center gap-4 overflow-hidden rounded-xl border p-4 sm:p-6"
                 style={{
                   backgroundColor: "var(--surface)",
                   borderColor: "var(--line)",

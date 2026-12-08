@@ -324,9 +324,17 @@ export const contentByLocale: Record<Locale, SiteContent> = {
       releasesLinkLabel: "GitHub Releases",
       tabs: [
         {
+          id: "quick",
+          label: "Quick install",
+          summary:
+            "Downloads prebuilt x86_64 binaries with SHA-256 verification, pulls Chinese dictionaries, and enables systemd user services.",
+          code: `curl -fsSL https://zetatype.com/install.sh | bash`,
+          note: "Installs to ~/.local (no root). Flags via `| bash -s --`: --core-only (no WebKit GUI), --install-deps, --mirror <url>, --prefix /usr/local, --uninstall.",
+        },
+        {
           id: "tarball",
           label: "Linux tarball",
-          summary: "Prebuilt x86_64 binaries from GitHub Releases (~/.local).",
+          summary: "Manual install from GitHub Releases prebuilt x86_64 archives (~/.local).",
           code: `# 1. Core IME (pass --prefix /usr/local for system-wide)
 tar -xzf zeta-v0.1.0-linux-x86_64.tar.gz
 cd zeta-v0.1.0-linux-x86_64
@@ -353,24 +361,15 @@ makepkg -si`,
           note: "Builds clean split packages zeta-ime and zeta-ime-gui.",
         },
         {
-          id: "setup",
-          label: "First-run setup",
-          summary: "Enable systemd services, fetch dictionaries, verify health.",
-          code: `zeta-cli init
-systemctl --user daemon-reload
-systemctl --user enable --now zeta-daemon.service zeta-wayland.service
-
-# Pull rime-ice + wanxiang N-gram
-zeta-cli init --fetch-dict
-systemctl --user restart zeta-daemon.service
-
-# Optional: local llama-server + Qwen3 1.7B
-zeta-cli models install-runtime
+          id: "llm",
+          label: "Local AI (optional)",
+          summary: "Enable offline L2 reranking with managed llama-server + Qwen3 1.7B.",
+          code: `zeta-cli models install-runtime
 zeta-cli models download qwen3-1.7b-q4
 zeta-cli models use managed --target qwen3-1.7b-q4 --persist
 
 zeta-cli doctor`,
-          note: "Or run zeta-gui to finish setup via the 3-step wizard.",
+          note: "Or open zeta-gui to configure local models and capsule themes in the 3-step wizard. You can also pass --with-llm to install.sh.",
         },
       ],
       compatHeading: "Compatibility",
@@ -650,9 +649,17 @@ zeta-cli doctor`,
       releasesLinkLabel: "GitHub Releases",
       tabs: [
         {
+          id: "quick",
+          label: "一键安装",
+          summary:
+            "自动拉取预编译包并校验 SHA-256、初始化配置、下载雾凇拼音词库并启用 systemd 用户服务。",
+          code: `curl -fsSL https://zetatype.com/install.sh | bash`,
+          note: "默认装入 ~/.local（免 root），缺少 WebKit 时自动仅装核心。可用 `| bash -s --` 传入 --core-only、--install-deps、--mirror <地址>、--prefix /usr/local 或 --uninstall。",
+        },
+        {
           id: "tarball",
           label: "Linux 预编译包",
-          summary: "下载预编译 x86_64 压缩包，默认装入 ~/.local。",
+          summary: "从 GitHub Releases 手动下载 x86_64 压缩包，默认装入 ~/.local。",
           code: `# 1. 安装核心输入法（传入 --prefix /usr/local 可全局安装）
 tar -xzf zeta-v0.1.0-linux-x86_64.tar.gz
 cd zeta-v0.1.0-linux-x86_64
@@ -679,24 +686,15 @@ makepkg -si`,
           note: "生成 zeta-ime 与 zeta-ime-gui 两个独立 pacman 包。",
         },
         {
-          id: "setup",
-          label: "首次启用",
-          summary: "启动 systemd 服务、拉取词库并运行体检。",
-          code: `zeta-cli init
-systemctl --user daemon-reload
-systemctl --user enable --now zeta-daemon.service zeta-wayland.service
-
-# 拉取雾凇拼音 rime-ice + 万象 N-gram
-zeta-cli init --fetch-dict
-systemctl --user restart zeta-daemon.service
-
-# 可选：本地 llama-server + Qwen3 1.7B
-zeta-cli models install-runtime
+          id: "llm",
+          label: "本地 AI（可选）",
+          summary: "按需启用托管 llama-server + Qwen3 1.7B 离线重排。",
+          code: `zeta-cli models install-runtime
 zeta-cli models download qwen3-1.7b-q4
 zeta-cli models use managed --target qwen3-1.7b-q4 --persist
 
 zeta-cli doctor`,
-          note: "也可直接打开 zeta-gui，用 3 步开箱向导完成初始化。",
+          note: "也可直接打开 zeta-gui 用 3 步向导配置本地模型与悬浮胶囊主题，或在安装时传入 --with-llm。",
         },
       ],
       compatHeading: "平台支持",

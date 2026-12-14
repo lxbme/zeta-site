@@ -332,6 +332,14 @@ export const contentByLocale: Record<Locale, SiteContent> = {
           note: "Installs to ~/.local (no root). Flags via `| bash -s --`: --core-only (no WebKit GUI), --install-deps, --mirror <url>, --prefix /usr/local, --uninstall.",
         },
         {
+          id: "nightly",
+          label: "Nightly",
+          summary:
+            "Daily prebuilt prerelease from main (08:00 CST) with the latest features and fixes.",
+          code: `curl -fsSL https://zetatype.com/install-nightly.sh | bash`,
+          note: "Supports all install.sh flags (e.g. --core-only, --mirror <url>). Switch back to stable anytime by re-running the Quick install command.",
+        },
+        {
           id: "tarball",
           label: "Linux tarball",
           summary: "Manual install from GitHub Releases prebuilt x86_64 archives (~/.local).",
@@ -655,6 +663,14 @@ zeta-cli doctor`,
             "自动拉取预编译包并校验 SHA-256、初始化配置、下载雾凇拼音词库并启用 systemd 用户服务。",
           code: `curl -fsSL https://zetatype.com/install.sh | bash`,
           note: "默认装入 ~/.local（免 root），缺少 WebKit 时自动仅装核心。可用 `| bash -s --` 传入 --core-only、--install-deps、--mirror <地址>、--prefix /usr/local 或 --uninstall。",
+        },
+        {
+          id: "nightly",
+          label: "Nightly 每日构建",
+          summary:
+            "每天北京时间早 8 点基于 main 自动构建的预发布版，第一时间体验最新特性与修复。",
+          code: `curl -fsSL https://zetatype.com/install-nightly.sh | bash`,
+          note: "同样支持所有 install.sh 参数（如 --core-only、--mirror <地址>）。随时重跑「一键安装」即可无缝切回稳定版。",
         },
         {
           id: "tarball",

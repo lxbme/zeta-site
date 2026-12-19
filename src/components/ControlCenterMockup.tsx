@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Activity, CheckCircle2, Cpu, Palette } from "lucide-react";
+import { version } from "../../package.json";
 import ZetaCapsule, { type CapsuleThemeId } from "./ZetaCapsule";
 
 interface ControlCenterMockupProps {
@@ -84,7 +85,7 @@ export default function ControlCenterMockup({
           className="truncate font-mono text-xs"
           style={{ color: "var(--slate)" }}
         >
-          zeta-gui · v0.1.1
+          zeta-gui · v{version}
         </span>
         <span
           className="shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-medium"

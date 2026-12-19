@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import HomeStructuredData from "../components/HomeStructuredData.astro";
 import type { Locale } from "../i18n/content";
 
 interface Props {
@@ -16,6 +17,7 @@ const enUrl = new URL("/", siteOrigin).toString();
 const zhUrl = new URL("/zh/", siteOrigin).toString();
 const ogImage = new URL("/og-cover.png", siteOrigin).toString();
 const langAttr = locale === "zh" ? "zh-CN" : "en";
+const isHomepage = canonicalUrl === enUrl || canonicalUrl === zhUrl;
 ---
 
 <!doctype html>
@@ -27,9 +29,14 @@ const langAttr = locale === "zh" ? "zh-CN" : "en";
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="alternate" hreflang="en" href={enUrl} />
-    <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
-    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    {isHomepage && (
+      <>
+        <link rel="alternate" hreflang="en" href={enUrl} />
+        <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
+        <link rel="alternate" hreflang="x-default" href={enUrl} />
+        <HomeStructuredData {canonicalUrl} {description} />
+      </>
+    )}
 
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />

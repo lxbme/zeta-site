@@ -1,0 +1,44 @@
+---
+import { version } from "../../package.json";
+import { GITHUB_LICENSE, GITHUB_RELEASES, GITHUB_REPO, RELEASE_TAG } from "../i18n/content";
+
+interface Props {
+  canonicalUrl: string;
+  description: string;
+}
+
+const { canonicalUrl, description } = Astro.props;
+const root = new URL("/", Astro.site).href;
+const appId = `${root}#software`;
+const data = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${root}#website`,
+      name: "Zeta",
+      url: root,
+      inLanguage: ["en", "zh-CN"],
+      about: { "@id": appId },
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": appId,
+      name: "Zeta",
+      description,
+      url: canonicalUrl,
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "Linux",
+      softwareRequirements: "Wayland",
+      softwareVersion: version,
+      license: GITHUB_LICENSE,
+      sameAs: GITHUB_REPO,
+      installUrl: `${canonicalUrl}#install`,
+      downloadUrl: `${GITHUB_RELEASES}/download/${RELEASE_TAG}/zeta-${RELEASE_TAG}-linux-x86_64.tar.gz`,
+      offers: { "@type": "Offer", price: 0 },
+    },
+  ],
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />

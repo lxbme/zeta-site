@@ -1,3 +1,4 @@
+import { version } from "../../package.json";
 import type { PaperScenario } from "../components/PaperHeroStage";
 
 export type Locale = "en" | "zh";
@@ -111,6 +112,7 @@ export interface SiteContent {
   };
 }
 
+export const RELEASE_TAG = `v${version}`;
 export const GITHUB_REPO = "https://github.com/lxbme/Zeta";
 export const GITHUB_RELEASES = "https://github.com/lxbme/Zeta/releases";
 export const GITHUB_ISSUES = "https://github.com/lxbme/Zeta/issues";
@@ -123,9 +125,9 @@ export const GITHUB_LICENSE = "https://github.com/lxbme/Zeta/blob/main/LICENSE";
 export const contentByLocale: Record<Locale, SiteContent> = {
   en: {
     meta: {
-      title: "Zeta — Bilingual Chinese & English IME for Developers",
+      title: "Zeta — Offline Chinese & English Input Method for Linux Wayland",
       description:
-        "Code and Chinese, effortless as paper. Offline-first Rust Wayland input method with English-default stream-and-replace.",
+        "Zeta is an open-source input method for Linux Wayland. Type code in English and press Space to convert pinyin to Chinese without switching modes.",
       switchLocaleHref: "/zh/",
       switchLocaleLabel: "简体中文",
     },
@@ -136,14 +138,14 @@ export const contentByLocale: Record<Locale, SiteContent> = {
       privacy: "Privacy",
       install: "Install",
       github: "GitHub",
-      downloadCta: "Install v0.1.1",
+      downloadCta: `Install ${RELEASE_TAG}`,
       themeToggleLabel: "Switch light or dark theme",
     },
     hero: {
       tagline: "Code and Chinese, effortless as paper.",
       subtitle:
         "Offline-first Rust input method for Linux Wayland. Native English under 1 ms; Chinese appears in-place on Space.",
-      primaryCta: "Install v0.1.1",
+      primaryCta: `Install ${RELEASE_TAG}`,
       secondaryCta: "GitHub",
       scenarios: [
         {
@@ -188,7 +190,7 @@ export const contentByLocale: Record<Locale, SiteContent> = {
           label: "Unspaced mixed",
           docTitle: "notes.md",
           modeTag: "MixedSplit",
-          contextLines: [{ kind: "muted", text: "## Release v0.1.1" }],
+          contextLines: [{ kind: "muted", text: `## Release ${RELEASE_TAG}` }],
           linePrefix: "- ",
           rawInput: "xiufule zhege bug shangchuandaoGithub",
           committedText: "修复了这个 bug 上传到 Github",
@@ -344,13 +346,13 @@ export const contentByLocale: Record<Locale, SiteContent> = {
           label: "Linux tarball",
           summary: "Manual install from GitHub Releases prebuilt x86_64 archives (~/.local).",
           code: `# 1. Core IME (pass --prefix /usr/local for system-wide)
-tar -xzf zeta-v0.1.1-linux-x86_64.tar.gz
-cd zeta-v0.1.1-linux-x86_64
+tar -xzf zeta-${RELEASE_TAG}-linux-x86_64.tar.gz
+cd zeta-${RELEASE_TAG}-linux-x86_64
 ./install.sh
 
 # 2. Optional: Desktop Control Center GUI
-tar -xzf zeta-gui-v0.1.1-linux-x86_64.tar.gz
-cd zeta-gui-v0.1.1-linux-x86_64
+tar -xzf zeta-gui-${RELEASE_TAG}-linux-x86_64.tar.gz
+cd zeta-gui-${RELEASE_TAG}-linux-x86_64
 ./install.sh`,
           note: "Runtime deps: librime, libxkbcommon, wayland, cairo, pango (plus webkit2gtk-4.1 & gtk3 for zeta-gui).",
         },
@@ -456,9 +458,9 @@ zeta-cli doctor`,
   },
   zh: {
     meta: {
-      title: "Zeta — 代码与中文，如纸面般顺滑",
+      title: "Zeta 输入法 — Linux Wayland 上的离线中英混输",
       description:
-        "纯 Rust 原生 Wayland 离线优先中英双语输入法。默认英文低于 1 ms 直通，按下空格，中文自然浮现。",
+        "Zeta 是为开发者打造的开源中英双语输入法，支持 Linux Wayland。写代码时直接输入英文，写中文注释时输入拼音、按空格即可转换。无需切换输入模式，离线也能用。",
       switchLocaleHref: "/",
       switchLocaleLabel: "English",
     },
@@ -469,14 +471,14 @@ zeta-cli doctor`,
       privacy: "隐私与控制",
       install: "安装",
       github: "GitHub",
-      downloadCta: "下载 v0.1.1",
+      downloadCta: `下载 ${RELEASE_TAG}`,
       themeToggleLabel: "切换浅色或深色主题",
     },
     hero: {
       tagline: "代码与中文，如纸面般顺滑。",
       subtitle:
         "纯 Rust 原生 Wayland 输入法。英文低于 1 ms 直通，按下空格，中文原地浮现。",
-      primaryCta: "安装 v0.1.1",
+      primaryCta: `安装 ${RELEASE_TAG}`,
       secondaryCta: "GitHub",
       scenarios: [
         {
@@ -521,7 +523,7 @@ zeta-cli doctor`,
           label: "无空格混输",
           docTitle: "Release Notes",
           modeTag: "中英混合切分",
-          contextLines: [{ kind: "muted", text: "## v0.1.1 变更记录" }],
+          contextLines: [{ kind: "muted", text: `## ${RELEASE_TAG} 变更记录` }],
           linePrefix: "- ",
           rawInput: "xiufule zhege bug shangchuandaoGithub",
           committedText: "修复了这个 bug 上传到 Github",
@@ -677,13 +679,13 @@ zeta-cli doctor`,
           label: "Linux 预编译包",
           summary: "从 GitHub Releases 手动下载 x86_64 压缩包，默认装入 ~/.local。",
           code: `# 1. 安装核心输入法（传入 --prefix /usr/local 可全局安装）
-tar -xzf zeta-v0.1.1-linux-x86_64.tar.gz
-cd zeta-v0.1.1-linux-x86_64
+tar -xzf zeta-${RELEASE_TAG}-linux-x86_64.tar.gz
+cd zeta-${RELEASE_TAG}-linux-x86_64
 ./install.sh
 
 # 2. 可选：安装桌面控制中心 GUI
-tar -xzf zeta-gui-v0.1.1-linux-x86_64.tar.gz
-cd zeta-gui-v0.1.1-linux-x86_64
+tar -xzf zeta-gui-${RELEASE_TAG}-linux-x86_64.tar.gz
+cd zeta-gui-${RELEASE_TAG}-linux-x86_64
 ./install.sh`,
           note: "运行依赖：librime、libxkbcommon、wayland、cairo、pango（zeta-gui 另需 webkit2gtk-4.1 与 gtk3）。",
         },

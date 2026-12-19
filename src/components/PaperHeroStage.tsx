@@ -134,7 +134,6 @@ export default function PaperHeroStage({
     flashKey(scenario.triggerKey);
     setTypedLen(scenario.rawInput.length);
     setPhase("hint");
-    setCandIdx(0);
     if (!scenario.passthrough) {
       setFlash(true);
       window.setTimeout(() => setFlash(false), 650);
@@ -144,12 +143,8 @@ export default function PaperHeroStage({
   const handleOpenCandidates = () => {
     if (scenario.passthrough) return;
     flashKey("Tab");
-    if (phase === "typing") {
-      handleCommitNow();
-      setPhase("candidates");
-      return;
-    }
-    if (phase === "hint" || phase === "reverted") {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    if (phase !== "candidates") {
       setPhase("candidates");
       return;
     }
@@ -158,6 +153,7 @@ export default function PaperHeroStage({
 
   const handleUndo = () => {
     if (scenario.passthrough) return;
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     flashKey("Alt ⌫");
     setPhase((prev) => (prev === "reverted" ? "hint" : "reverted"));
   };
@@ -266,7 +262,7 @@ export default function PaperHeroStage({
                   committedText={
                     scenario.homophones[candIdx] ?? scenario.committedText
                   }
-                  altCandidate={scenario.altPreview}
+                  altCandidate={candIdx === 0 ? scenario.altPreview : scenario.committedText}
                   onTab={handleOpenCandidates}
                   onUndo={handleUndo}
                 />
@@ -280,8 +276,10 @@ export default function PaperHeroStage({
                   themeId={capsuleTheme}
                   candidates={scenario.homophones}
                   selectedIndex={candIdx}
-                  onSelect={(idx) => setCandIdx(idx)}
-                  pageLabel="1/3"
+                  onSelect={(idx) => {
+                    setCandIdx(idx);
+                    setPhase("hint");
+                  }}
                 />
               </div>
             )}

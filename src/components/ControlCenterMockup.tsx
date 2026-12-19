@@ -12,6 +12,7 @@ export default function ControlCenterMockup({
   locale,
 }: ControlCenterMockupProps) {
   const isZh = locale === "zh";
+  const [candidate, setCandidate] = useState(0);
   const [tab, setTab] = useState<NavTab>("models");
   const [isDark, setIsDark] = useState(true);
 
@@ -405,8 +406,8 @@ export default function ControlCenterMockup({
                   variant="candidates"
                   themeId={capsuleTheme}
                   candidates={["欢迎体验", "欢迎你", "幻影", "寰映"]}
-                  selectedIndex={0}
-                  pageLabel="1/3"
+                  selectedIndex={candidate}
+                  onSelect={setCandidate}
                 />
                 <ZetaCapsule
                   variant="semantic"

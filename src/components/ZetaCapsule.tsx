@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Check, ChevronLeft, ChevronRight, Lock, Sparkles, Zap } from "lucide-react";
+import { Check, Lock, Sparkles, Zap } from "lucide-react";
 
 export type CapsuleThemeId =
   | "macos-light"
@@ -254,13 +254,22 @@ function panelShadow(isLight: boolean): string {
     : "0 1px 2px rgba(0,0,0,0.28), 0 6px 16px rgba(0,0,0,0.34), 0 14px 32px rgba(0,0,0,0.28)";
 }
 
+// Keep the selection visible without scrolling the surrounding page.
+function revealCandidate(item: HTMLButtonElement | null) {
+  const strip = item?.parentElement;
+  if (!item || !strip || strip.scrollWidth <= strip.clientWidth) return;
+  const left = item.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+  if (left < 0 || left + item.offsetWidth > strip.clientWidth) {
+    strip.scrollLeft += left - (strip.clientWidth - item.offsetWidth) / 2;
+  }
+}
+
 export interface CandidatesCapsuleProps {
   variant: "candidates";
   themeId: CapsuleThemeId;
   candidates: string[];
   selectedIndex: number;
   onSelect?: (index: number) => void;
-  pageLabel?: string;
 }
 
 export interface StreamCapsuleProps {
@@ -327,6 +336,8 @@ export default function ZetaCapsule(props: ZetaCapsuleProps) {
             <button
               key={`${cand}-${idx}`}
               type="button"
+              aria-pressed={selected}
+              ref={selected ? revealCandidate : undefined}
               onClick={() => props.onSelect?.(idx)}
               className="inline-flex h-[28px] cursor-pointer items-baseline gap-1 whitespace-nowrap px-2.5 transition-colors"
               style={
@@ -360,23 +371,6 @@ export default function ZetaCapsule(props: ZetaCapsuleProps) {
             </button>
           );
         })}
-
-        {props.pageLabel ? (
-          <>
-            <span
-              className="mx-1 h-3 w-px shrink-0 opacity-75"
-              style={{ backgroundColor: theme.borderColor }}
-            />
-            <span
-              className="inline-flex h-[28px] shrink-0 items-center gap-0.5 pr-1 tabular-nums"
-              style={{ color: theme.mutedColor, fontSize: theme.badgeFontSize }}
-            >
-              <ChevronLeft className="h-3 w-3 opacity-35" aria-hidden="true" />
-              <span>{props.pageLabel}</span>
-              <ChevronRight className="h-3 w-3 opacity-90" aria-hidden="true" />
-            </span>
-          </>
-        ) : null}
       </div>
     );
   }

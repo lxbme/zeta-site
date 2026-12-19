@@ -8,6 +8,8 @@ import ZetaCapsule, {
 
 type StateMode = "candidates" | "stream" | "semantic" | "privacy";
 
+const streamChoices = ["上传到 Github", "上传到 GitHub"];
+
 interface CapsuleShowcaseProps {
   locale: "en" | "zh";
 }
@@ -17,6 +19,8 @@ export default function CapsuleShowcase({ locale }: CapsuleShowcaseProps) {
   const [themeId, setThemeId] = useState<CapsuleThemeId>("macos-light");
   const [userPickedTheme, setUserPickedTheme] = useState(false);
   const [stateMode, setStateMode] = useState<StateMode>("candidates");
+  const [streamIndex, setStreamIndex] = useState(0);
+  const [streamStep, setStreamStep] = useState<"hint" | "choices" | "raw">("hint");
   const [selectedCand, setSelectedCand] = useState(0);
   const [semanticAccepted, setSemanticAccepted] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -91,6 +95,7 @@ export default function CapsuleShowcase({ locale }: CapsuleShowcaseProps) {
                 aria-selected={active}
                 onClick={() => {
                   setStateMode(tab.id);
+                  setStreamStep("hint");
                   setSemanticAccepted(false);
                 }}
                 className="cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors"
@@ -140,7 +145,9 @@ export default function CapsuleShowcase({ locale }: CapsuleShowcaseProps) {
               />
             </>
           )}
-          {stateMode === "stream" && <span>// shangchuandaoGithub ␣</span>}
+          {stateMode === "stream" && (
+            <span>// shangchuandaoGithub {streamStep !== "raw" && "␣"}</span>
+          )}
           {stateMode === "semantic" && (
             <span>
               {semanticAccepted
@@ -159,18 +166,43 @@ export default function CapsuleShowcase({ locale }: CapsuleShowcaseProps) {
               candidates={["欢迎你下载体验", "欢迎你", "欢迎", "幻影", "寰映"]}
               selectedIndex={selectedCand}
               onSelect={setSelectedCand}
-              pageLabel="1/3"
             />
           )}
 
-          {stateMode === "stream" && (
+          {stateMode === "stream" && streamStep === "hint" && (
             <ZetaCapsule
               variant="stream"
               themeId={themeId}
-              committedText="上传到 Github"
-              altCandidate="上传到 GitHub"
-              onTab={() => setStateMode("candidates")}
+              committedText={streamChoices[streamIndex]}
+              altCandidate={streamChoices[1 - streamIndex]}
+              onTab={() => setStreamStep("choices")}
+              onUndo={() => setStreamStep("raw")}
             />
+          )}
+
+          {stateMode === "stream" && streamStep === "choices" && (
+            <ZetaCapsule
+              variant="candidates"
+              themeId={themeId}
+              candidates={streamChoices}
+              selectedIndex={streamIndex}
+              onSelect={(index) => {
+                setStreamIndex(index);
+                setStreamStep("hint");
+              }}
+            />
+          )}
+
+          {stateMode === "stream" && streamStep === "raw" && (
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 text-xs"
+              style={{ color: theme.textColor }}
+              onClick={() => setStreamStep("hint")}
+            >
+              <kbd className="kbd-cap">Space</kbd>
+              {isZh ? "重新转换" : "Convert again"}
+            </button>
           )}
 
           {stateMode === "semantic" && (
@@ -212,6 +244,7 @@ export default function CapsuleShowcase({ locale }: CapsuleShowcaseProps) {
                 key={id}
                 type="button"
                 onClick={() => {
+                  setCopied(false);
                   setUserPickedTheme(true);
                   setThemeId(id);
                 }}
@@ -238,7 +271,7 @@ export default function CapsuleShowcase({ locale }: CapsuleShowcaseProps) {
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex shrink-0 cursor-pointer items-center gap-2 self-start rounded-full border px-3 py-1 font-mono text-[11.5px] whitespace-nowrap transition-colors lg:self-auto"
+          className="inline-flex max-w-full cursor-pointer items-center gap-2 self-start rounded-full border px-3 py-1 font-mono text-[11.5px] [overflow-wrap:anywhere] transition-colors lg:self-auto"
           style={{
             backgroundColor: "var(--surface)",
             borderColor: copied ? "var(--emerald)" : "var(--line)",

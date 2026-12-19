@@ -155,7 +155,7 @@ export default function ArchitectureDiagram({
               </div>
             </div>
 
-            <div className="mt-3 grid grid-cols-3 gap-2">
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
               {coreModules.map((mod) => {
                 const highlighted = activeTier === mod.id;
                 return (
@@ -172,13 +172,13 @@ export default function ArchitectureDiagram({
                     }}
                   >
                     <div
-                      className="truncate text-[11px] font-semibold"
+                      className="[overflow-wrap:anywhere] text-[11px] font-semibold"
                       style={{ color: "var(--ink)" }}
                     >
                       {mod.title}
                     </div>
                     <div
-                      className="mt-0.5 truncate font-mono text-[10px]"
+                      className="mt-0.5 [overflow-wrap:anywhere] font-mono text-[10px]"
                       style={{ color: "var(--muted)" }}
                     >
                       {mod.sub}

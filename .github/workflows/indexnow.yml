@@ -1,0 +1,50 @@
+name: Notify IndexNow
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: read
+
+concurrency:
+  group: indexnow-production
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    if: github.repository == 'lxbme/zeta-site' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Wait for this commit's Cloudflare deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..45}; do
+            status=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" \
+              --jq '.check_runs[] | select(.app.slug == "cloudflare-workers-and-pages" and .name == "Workers Builds: zeta-site") | (.conclusion // .status)')
+            case "$status" in
+              success) exit 0 ;;
+              ""|queued|in_progress|pending) sleep 10 ;;
+              *) echo "::error::Cloudflare deployment ended with $status"; exit 1 ;;
+            esac
+          done
+          echo "::error::Timed out waiting for Cloudflare"
+          exit 1
+
+      # Save a new snapshot only after the notification step succeeds.
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/indexnow.json
+          key: indexnow-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-v1-
+
+      - name: Notify IndexNow of changed production URLs
+        run: python3 scripts/indexnow.py "$RUNNER_TEMP/indexnow.json"

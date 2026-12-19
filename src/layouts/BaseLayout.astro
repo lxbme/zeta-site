@@ -10,7 +10,7 @@ interface Props {
 }
 
 const { title, description, locale, canonicalPath = "/" } = Astro.props;
-const siteOrigin = "https://zetatype.com";
+const siteOrigin = Astro.site;
 const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
 const enUrl = new URL("/", siteOrigin).toString();
 const zhUrl = new URL("/zh/", siteOrigin).toString();
@@ -26,6 +26,7 @@ const langAttr = locale === "zh" ? "zh-CN" : "en";
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" hreflang="en" href={enUrl} />
     <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
     <link rel="alternate" hreflang="x-default" href={enUrl} />

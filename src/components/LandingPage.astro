@@ -6,8 +6,11 @@ import {
   type Locale,
   type SiteContent,
 } from "../i18n/content";
+import { ArrowRight, Download } from "lucide-react";
+import { localPath } from "../i18n/routes";
 import SiteHeader from "./SiteHeader.astro";
 import SiteFooter from "./SiteFooter.astro";
+import GitHubMark from "./GitHubMark.astro";
 import ZetaMark from "./ZetaMark.astro";
 import HeroBackdrop from "./HeroBackdrop";
 import PaperHeroStage from "./PaperHeroStage";
@@ -27,17 +30,17 @@ const { content, locale } = Astro.props;
 
 <SiteHeader content={content} locale={locale} />
 
-<main>
+<main id="main">
   <!-- 1. Hero: Daylight Porcelain Mist + Brand Logo Crown + Paper Document Stage -->
   <section
-    class="relative overflow-hidden pt-16 pb-24 sm:pt-24 sm:pb-32"
+    class="relative overflow-hidden pt-10 pb-16 sm:pt-[clamp(3rem,7vh,5rem)] sm:pb-24"
     style="background-color: var(--paper);"
   >
     <HeroBackdrop client:load />
 
-    <div class="relative z-10 mx-auto max-w-6xl px-6 sm:px-8">
+    <div class="relative z-10 mx-auto max-w-6xl px-4 sm:px-8">
       <div class="mx-auto max-w-2xl text-center">
-        <div class="inline-flex items-center justify-center gap-3.5 sm:gap-4">
+        <div class="flex items-center justify-center gap-3.5 sm:gap-4">
           <ZetaMark
             size={56}
             class="h-12 w-12 shrink-0 drop-shadow-[0_10px_26px_rgba(59,118,246,0.22)] sm:h-14 sm:w-14"
@@ -51,39 +54,40 @@ const { content, locale } = Astro.props;
         </div>
 
         <p
-          class="display-tagline mt-6 text-balance text-[clamp(1.45rem,2.7vw,2.15rem)]"
+          class="display-tagline mt-4 text-balance text-[clamp(1.45rem,2.7vw,2.15rem)]"
           style="color: var(--ink);"
         >
           {content.hero.tagline}
         </p>
 
         <p
-          class="mx-auto mt-3.5 max-w-xl text-balance text-sm sm:text-base [&:lang(zh)]:[word-break:keep-all]"
+          class="mx-auto mt-3 max-w-xl px-2 text-balance text-sm sm:text-base"
           style="color: var(--slate);"
         >
           {content.hero.subtitle}
         </p>
 
-        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
           <a
-            href="#install"
-            class="inline-flex items-center justify-center rounded-full bg-[var(--ink)] px-6 py-2.5 text-sm font-medium text-[var(--paper)] transition-opacity hover:opacity-85"
+            href={localPath(locale, "/download/")}
+            class="hero-action primary"
           >
+            <Download size={16} aria-hidden="true" />
             {content.hero.primaryCta}
           </a>
           <a
             href={GITHUB_REPO}
             target="_blank"
             rel="noreferrer"
-            class="inline-flex items-center justify-center rounded-full border px-6 py-2.5 text-sm font-medium backdrop-blur-sm transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--surface)]"
-            style="border-color: var(--line-strong); color: var(--ink); background-color: color-mix(in srgb, var(--surface-raised) 75%, transparent);"
+            class="hero-action secondary"
           >
+            <GitHubMark />
             {content.hero.secondaryCta}
           </a>
         </div>
       </div>
 
-      <div class="mt-14 sm:mt-16">
+      <div class="mt-9 sm:mt-11">
         <PaperHeroStage
           client:load
           locale={locale}
@@ -93,10 +97,10 @@ const { content, locale } = Astro.props;
     </div>
   </section>
 
-  <!-- 2. Four Quiet Real Moments (2x2 Airy Porcelain Grid) -->
+  <!-- Compare the same keystrokes across input contexts. -->
   <section
     id="moments"
-    class="scroll-mt-20 py-24 sm:py-28"
+    class="scroll-mt-20 py-16 sm:py-24"
     style="background-color: var(--surface);"
   >
     <div class="mx-auto max-w-6xl px-6 sm:px-8">
@@ -107,62 +111,28 @@ const { content, locale } = Astro.props;
         {content.moments.heading}
       </h2>
 
-      <div class="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
-        {
-          content.moments.items.map((item) => (
-            <div class="soft-card p-7 transition-colors hover:border-[var(--line-strong)] sm:p-8">
-              <div class="flex items-center justify-between gap-3 text-xs">
-                <span class="font-medium" style="color: var(--slate);">
-                  {item.context}
-                </span>
-                <span class="font-mono" style="color: var(--muted);">
-                  {item.note}
-                </span>
-              </div>
-
-              <div
-                class="mt-6 font-mono text-sm"
-                style="color: var(--muted);"
-              >
-                {item.typed}
-              </div>
-
-              <div class="mt-3 flex items-center gap-2.5">
-                <svg
-                  width="15"
-                  height="12"
-                  viewBox="0 0 15 12"
-                  fill="none"
-                  class="shrink-0"
-                  style="color: var(--cobalt);"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M1 6H13.5M9.5 2.5L13.5 6L9.5 9.5"
-                    stroke="currentColor"
-                    stroke-width="1.4"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-                <span
-                  class="text-lg font-medium sm:text-xl"
-                  style="color: var(--ink);"
-                >
-                  {item.output}
-                </span>
-              </div>
+      <ul class="mx-auto mt-9 max-w-5xl border-y border-[var(--line-strong)] sm:mt-12">
+        {content.moments.items.map((item) => (
+          <li class="moment">
+            <div>
+              <h3 class="text-base font-semibold">{item.context}</h3>
+              <span class="text-[13px] text-[var(--slate)]">{item.note}</span>
             </div>
-          ))
-        }
-      </div>
+            <code class="text-sm text-[var(--slate)]">{item.typed}</code>
+            <ArrowRight size={18} aria-hidden="true" />
+            <span class:list={["font-medium", item.output === item.typed ? "font-mono text-sm" : "text-lg"]}>
+              {item.output}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
   <!-- 3. Authentic 1:1 Floating Capsule Studio + Wayland Compositors -->
   <section
     id="capsule"
-    class="scroll-mt-20 py-24 sm:py-28"
+    class="scroll-mt-20 py-16 sm:py-24"
     style="background-color: var(--paper);"
   >
     <div class="mx-auto max-w-6xl px-6 sm:px-8">
@@ -200,7 +170,7 @@ const { content, locale } = Astro.props;
   <!-- 4. Compact Four-Tier Engine + Native Dual-Plane Architecture -->
   <section
     id="architecture"
-    class="scroll-mt-20 py-24 sm:py-28"
+    class="scroll-mt-20 py-16 sm:py-24"
     style="background-color: var(--surface);"
   >
     <div class="mx-auto max-w-6xl px-6 sm:px-8">
@@ -217,7 +187,7 @@ const { content, locale } = Astro.props;
           target="_blank"
           rel="noreferrer"
           class="shrink-0 text-sm font-medium underline underline-offset-4"
-          style="color: var(--cobalt);"
+          style="color: var(--link);"
         >
           {content.architecture.docsLinkLabel}
         </a>
@@ -273,7 +243,7 @@ const { content, locale } = Astro.props;
   <!-- 5. Offline Privacy + Optional Desktop Control Center (zeta-gui) -->
   <section
     id="privacy"
-    class="scroll-mt-20 py-24 sm:py-28"
+    class="scroll-mt-20 py-16 sm:py-24"
     style="background-color: var(--paper);"
   >
     <div class="mx-auto max-w-6xl px-6 sm:px-8">
@@ -335,7 +305,7 @@ const { content, locale } = Astro.props;
   <!-- 6. Quick Install + Compatibility & Roadmap -->
   <section
     id="install"
-    class="scroll-mt-20 py-24 sm:py-28"
+    class="scroll-mt-20 py-16 sm:py-24"
     style="background-color: var(--surface);"
   >
     <div class="mx-auto max-w-6xl px-6 sm:px-8">
@@ -347,23 +317,30 @@ const { content, locale } = Astro.props;
           {content.install.heading}
         </h2>
 
-        <a
-          href={GITHUB_RELEASES}
-          target="_blank"
-          rel="noreferrer"
-          class="shrink-0 text-sm font-medium underline underline-offset-4"
-          style="color: var(--cobalt);"
-        >
-          {content.install.releasesLinkLabel}
-        </a>
+        <div class="flex flex-wrap gap-5 text-sm font-medium" style="color: var(--link);">
+          <a class="underline underline-offset-4" href={localPath(locale, "/docs/installation/")}>
+            {locale === "zh" ? "安装指南" : "Installation guide"}
+          </a>
+          <a
+            href={GITHUB_RELEASES}
+            target="_blank"
+            rel="noreferrer"
+            class="shrink-0 text-sm font-medium underline underline-offset-4"
+            style="color: var(--link);"
+          >
+            {content.install.releasesLinkLabel}
+          </a>
+        </div>
       </div>
 
       <div class="mt-10">
         <InstallTabs
           client:visible
+          label={locale === "zh" ? "安装方式" : "Installation method"}
           tabs={content.install.tabs}
           copyLabel={content.install.copyLabel}
           copiedLabel={content.install.copiedLabel}
+          manualLabel={locale === "zh" ? "请手动复制" : "Copy manually"}
         />
       </div>
 
@@ -389,7 +366,7 @@ const { content, locale } = Astro.props;
                         row.status === "full"
                           ? "color: var(--emerald);"
                           : row.status === "planned"
-                            ? "color: var(--cobalt);"
+                            ? "color: var(--link);"
                             : "color: var(--muted);"
                       }
                     >
@@ -426,7 +403,7 @@ const { content, locale } = Astro.props;
                         item.status === "done"
                           ? "color: var(--emerald);"
                           : item.status === "next"
-                            ? "color: var(--cobalt);"
+                            ? "color: var(--link);"
                             : "color: var(--muted);"
                       }
                     >
@@ -447,3 +424,67 @@ const { content, locale } = Astro.props;
 </main>
 
 <SiteFooter content={content} locale={locale} />
+
+<style>
+  .hero-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding-inline: clamp(16px, 4vw, 23px);
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 150ms, border-color 150ms, transform 150ms;
+  }
+  .primary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .primary:hover {
+    background: color-mix(in srgb, var(--ink) 84%, var(--slate));
+  }
+  .secondary {
+    border: 1px solid var(--line-strong);
+    background: color-mix(in srgb, var(--surface-raised) 75%, transparent);
+  }
+  .secondary:hover {
+    background: var(--surface-raised);
+    border-color: var(--muted);
+  }
+  .hero-action:active {
+    transform: translateY(1px);
+  }
+  .moment {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr 1fr auto 1.12fr;
+    gap: 3.5%;
+    padding-block: 24px;
+  }
+  .moment + .moment {
+    border-top: 1px solid var(--line);
+  }
+  .moment :global(svg) {
+    color: var(--link);
+  }
+  @media (max-width: 820px) {
+    .moment {
+      grid-template-columns: auto 1fr;
+      gap: 6px 12px;
+      padding-block: 20px;
+    }
+    .moment div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 2px 10px;
+      grid-column: 1 / -1;
+      margin-bottom: 6px;
+    }
+    .moment code {
+      grid-column: 2;
+    }
+  }
+</style>

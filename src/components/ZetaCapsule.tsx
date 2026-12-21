@@ -390,13 +390,13 @@ export default function ZetaCapsule(props: ZetaCapsuleProps) {
   if (props.variant === "stream") {
     return (
       <div
-        className="inline-flex max-w-full items-center overflow-x-auto whitespace-nowrap backdrop-blur-md transition-colors duration-200"
+        className="inline-flex max-w-full items-center whitespace-nowrap backdrop-blur-md transition-colors duration-200"
         style={baseHintStyle}
       >
         <IconBadge color={theme.accentColor}>
           <Zap className="h-3 w-3 fill-current" aria-hidden="true" />
         </IconBadge>
-        <span className="font-medium leading-none">{props.committedText}</span>
+        <span className="truncate font-medium leading-none" title={props.committedText}>{props.committedText}</span>
         <span
           className="h-3.5 w-px opacity-75"
           style={{ backgroundColor: theme.borderColor }}

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { navigateTabs } from "./tabNavigation";
+import { CodeXml, MessageSquare, NotebookPen, RotateCcw, Terminal } from "lucide-react";
 import ZetaCapsule, { type CapsuleThemeId } from "./ZetaCapsule";
 
 export interface PaperScenario {
-  id: string;
+  id: "comment" | "chat" | "mixed" | "terminal";
   label: string;
   docTitle: string;
   modeTag: string;
@@ -25,11 +26,20 @@ interface PaperHeroStageProps {
 
 type StagePhase = "typing" | "hint" | "candidates" | "reverted";
 
-/**
- * Elevated Typora × WeType serene paper document stage.
- * Adapts effortlessly between signature daylight porcelain and deep ink dark mode,
- * pairing smooth in-place conversion with Zeta's 1:1 authentic floating capsule.
- */
+const scenarioIcons = { comment: CodeXml, chat: MessageSquare, mixed: NotebookPen, terminal: Terminal };
+const shortLabels = {
+  en: { comment: "Code", chat: "Chat", mixed: "Mixed", terminal: "Terminal" },
+  zh: { comment: "注释", chat: "聊天", mixed: "混输", terminal: "终端" },
+};
+
+function RustLine({ text }: { text: string }) {
+  return text.split(/(\bpub\b|\bfn\b|&str|\w+!?(?=\()|"[^"]*")/g).map((part, i) => {
+    if (i % 2 === 0) return part;
+    const token = part.startsWith('"') ? "str" : /^(pub|fn|&str)$/.test(part) ? "kw" : "fn";
+    return <span key={i} style={{ color: `var(--syn-${token})` }}>{part}</span>;
+  });
+}
+
 export default function PaperHeroStage({
   locale,
   scenarios,
@@ -167,10 +177,42 @@ export default function PaperHeroStage({
 
   return (
     <div className="mx-auto w-full max-w-3xl">
-      <div className="paper-sheet overflow-hidden">
+      <div
+        className="scenario-tabs"
+        role="tablist"
+        aria-label={isZh ? "输入场景" : "Typing scenarios"}
+        onKeyDown={navigateTabs}
+      >
+        {scenarios.map((item) => {
+          const Icon = scenarioIcons[item.id];
+          const active = activeId === item.id;
+          return (
+            <button
+              type="button"
+              role="tab"
+              key={item.id}
+              id={`scenario-${item.id}`}
+              aria-selected={active}
+              aria-controls="typing-demo"
+              tabIndex={active ? 0 : -1}
+              onClick={() => setActiveId(item.id)}
+            >
+              <Icon size={15} aria-hidden="true" />
+              <span className="hidden sm:inline">{item.label}</span>
+              <span className="sm:hidden">{shortLabels[locale][item.id]}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div
+        id="typing-demo"
+        role="tabpanel"
+        aria-labelledby={`scenario-${activeId}`}
+        className="paper-sheet overflow-hidden"
+      >
         {/* Whisper-quiet paper document header */}
         <div
-          className="flex items-center justify-between border-b px-6 py-3.5 sm:px-10"
+          className="flex items-center justify-between gap-2 border-b px-4 py-2 sm:px-8"
           style={{ borderColor: "var(--line)" }}
         >
           <span
@@ -180,10 +222,10 @@ export default function PaperHeroStage({
             {scenario.docTitle}
           </span>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
             <span
               className="inline-flex items-center gap-1.5 font-mono text-[11px] tabular-nums"
-              style={{ color: "var(--muted)" }}
+              style={{ color: "var(--slate)" }}
             >
               <span
                 className="h-1.5 w-1.5 rounded-full"
@@ -199,8 +241,8 @@ export default function PaperHeroStage({
               onClick={() => setRunNonce((n) => n + 1)}
               aria-label={isZh ? "重播" : "Replay"}
               title={isZh ? "重播" : "Replay"}
-              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-black/5 dark:hover:bg-white/10"
-              style={{ color: "var(--muted)" }}
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-black/5 dark:hover:bg-white/10"
+              style={{ color: "var(--slate)" }}
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -209,32 +251,23 @@ export default function PaperHeroStage({
 
         {/* Serene editorial writing space */}
         <div
-          className="px-6 py-8 sm:px-10 sm:py-11"
-          style={{ minHeight: "15.5rem" }}
+          className="min-h-[205px] px-4 py-6 sm:min-h-[220px] sm:px-8 sm:py-8"
         >
-          <div className="space-y-1.5 font-mono text-[13.5px] leading-relaxed sm:text-sm">
+          <div className="space-y-1 font-mono text-[clamp(11px,3.45vw,14px)] leading-relaxed text-[var(--slate)]">
             {scenario.contextLines.map((line, idx) => (
-              <div
-                key={idx}
-                className="whitespace-pre-wrap break-all"
-                style={{
-                  color:
-                    line.kind === "code"
-                      ? "var(--syn-muted)"
-                      : "var(--muted)",
-                }}
-              >
-                {line.text}
+              <div key={idx} className="whitespace-pre-wrap [overflow-wrap:anywhere]">
+                {scenario.id === "comment" && line.kind === "code"
+                  ? <RustLine text={line.text} />
+                  : line.text}
               </div>
             ))}
           </div>
 
-          {/* Primary morphing line */}
-          <div className="mt-4 text-[19px] leading-relaxed sm:text-[23px]">
+          <div className="demo-line mt-3 text-[18px] leading-relaxed [overflow-wrap:anywhere] sm:text-[22px]">
             {scenario.linePrefix ? (
               <span
                 className="whitespace-pre font-mono"
-                style={{ color: "var(--muted)" }}
+                style={{ color: "var(--slate)" }}
               >
                 {scenario.linePrefix}
               </span>
@@ -242,7 +275,7 @@ export default function PaperHeroStage({
             <span
               className={`rounded-md px-0.5 transition-colors duration-300 ${
                 scenario.passthrough || phase === "typing" || phase === "reverted"
-                  ? "font-mono text-[17px] sm:text-[20px]"
+                  ? "font-mono text-[15px] sm:text-[19px]"
                   : "font-normal"
               } ${flash ? "stream-flash" : ""}`}
               style={{ color: "var(--ink)" }}
@@ -253,7 +286,7 @@ export default function PaperHeroStage({
           </div>
 
           {/* 1:1 Authentic macOS Floating Capsule floating gently right under the line */}
-          <div className="mt-5 min-h-[48px]">
+          <div className="mt-3.5 min-h-11">
             {phase === "hint" && !scenario.passthrough && (
               <div className="capsule-enter">
                 <ZetaCapsule
@@ -287,7 +320,7 @@ export default function PaperHeroStage({
             {phase === "typing" && (
               <div
                 className="inline-flex items-center gap-2 pt-2 text-xs"
-                style={{ color: "var(--muted)" }}
+                style={{ color: "var(--slate)" }}
               >
                 <span
                   className="inline-block h-1.5 w-1.5 rounded-full"
@@ -333,14 +366,14 @@ export default function PaperHeroStage({
 
         {/* Quiet tactile keystroke whisper footer */}
         <div
-          className="flex flex-wrap items-center justify-between gap-3 border-t px-6 py-3 text-xs sm:px-10"
+          className="flex items-center justify-between gap-3 border-t px-3 py-3 text-xs sm:px-8"
           style={{
             borderColor: "var(--line)",
             backgroundColor: "var(--window-chrome)",
-            color: "var(--muted)",
+            color: "var(--slate)",
           }}
         >
-          <div className="flex flex-wrap items-center gap-4 sm:gap-5">
+          <div className="demo-keys flex items-center gap-5">
             <button
               type="button"
               onClick={handleCommitNow}
@@ -405,32 +438,6 @@ export default function PaperHeroStage({
             {scenario.latencyTag}
           </span>
         </div>
-      </div>
-
-      {/* Serene segmented scenario selector below the paper */}
-      <div
-        className="mt-7 flex flex-wrap items-center justify-center gap-1.5"
-        role="tablist"
-      >
-        {scenarios.map((item) => {
-          const active = activeId === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveId(item.id)}
-              className="cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition-all sm:text-[13px]"
-              style={{
-                backgroundColor: active ? "var(--ink)" : "transparent",
-                color: active ? "var(--paper)" : "var(--slate)",
-              }}
-            >
-              {item.label}
-            </button>
-          );
-        })}
       </div>
     </div>
   );

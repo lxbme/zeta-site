@@ -1,23 +1,25 @@
 ---
 import "../styles/global.css";
 import HomeStructuredData from "../components/HomeStructuredData.astro";
+import { localPath } from "../i18n/routes";
 import type { Locale } from "../i18n/content";
 
 interface Props {
   title: string;
   description: string;
   locale: Locale;
-  canonicalPath?: string;
+  canonicalPath: string;
 }
 
-const { title, description, locale, canonicalPath = "/" } = Astro.props;
+const { title, description, locale, canonicalPath } = Astro.props;
 const siteOrigin = Astro.site;
 const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
-const enUrl = new URL("/", siteOrigin).toString();
-const zhUrl = new URL("/zh/", siteOrigin).toString();
+const path = locale === "zh" ? canonicalPath.slice(3) : canonicalPath;
+const enUrl = new URL(path, siteOrigin).href;
+const zhUrl = new URL(localPath("zh", path), siteOrigin).href;
 const ogImage = new URL("/og-cover.png", siteOrigin).toString();
 const langAttr = locale === "zh" ? "zh-CN" : "en";
-const isHomepage = canonicalUrl === enUrl || canonicalUrl === zhUrl;
+const isHomepage = path === "/";
 ---
 
 <!doctype html>
@@ -27,19 +29,20 @@ const isHomepage = canonicalUrl === enUrl || canonicalUrl === zhUrl;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    {isHomepage && (
+    {path === "/404" ? <meta name="robots" content="noindex" /> : (
       <>
+        <link rel="canonical" href={canonicalUrl} />
         <link rel="alternate" hreflang="en" href={enUrl} />
         <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
         <link rel="alternate" hreflang="x-default" href={enUrl} />
-        <HomeStructuredData {canonicalUrl} {description} />
+        {isHomepage && <HomeStructuredData {canonicalUrl} {description} />}
       </>
     )}
 
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
+    <meta name="theme-color" content="#fcfdfe" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Zeta" />
@@ -59,12 +62,14 @@ const isHomepage = canonicalUrl === enUrl || canonicalUrl === zhUrl;
         try {
           if (localStorage.getItem("zeta-site-theme") === "dark") {
             document.documentElement.classList.add("dark");
+            document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#10131c");
           }
         } catch {}
       })();
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#main">{locale === "zh" ? "跳到正文" : "Skip to content"}</a>
     <slot />
   </body>
 </html>

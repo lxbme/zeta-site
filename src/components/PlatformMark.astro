@@ -1,0 +1,32 @@
+---
+import type { Platform } from "../i18n/routes";
+interface Props {
+  platform: Platform;
+  size?: number;
+}
+const { platform, size = 24 } = Astro.props;
+---
+
+<svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+  {platform === "hyprland" && (
+    <g stroke="#08b8cb" stroke-width="2.6" stroke-linecap="round">
+      <path d="M9 5V27M23 5V27M9 16H23" />
+      <circle cx="16" cy="16" r="14" stroke-width="1.7" />
+    </g>
+  )}
+  {platform === "sway" && (
+    <g stroke="#389b71" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M26 9 16 3 5 9v13l11 7 11-7v-5L5 10M26 22 6 15" />
+    </g>
+  )}
+  {platform === "niri" && (
+    <g transform="skewY(-12) translate(0 4)">
+      <rect x="2" y="6" width="7" height="19" rx="1.7" fill="#fc9354" />
+      <rect x="11" y="4" width="10" height="23" rx="1.7" fill="#ef666e" />
+      <rect x="23" y="6" width="7" height="19" rx="1.7" fill="#b05ace" />
+    </g>
+  )}
+  {platform === "arch-linux" && (
+    <path d="M16 1 11 12l5 4-6-2L1 30l11-5c-1-9 9-9 8 0l11 5-6-11-5-3 4 1Z" fill="#168ac2" />
+  )}
+</svg>

@@ -9,14 +9,16 @@ import {
   type Locale,
   type SiteContent,
 } from "../i18n/content";
+import { alternatePath, localPath } from "../i18n/routes";
 import ZetaMark from "./ZetaMark.astro";
 
 interface Props {
   content: SiteContent;
   locale: Locale;
+  path?: string;
 }
 
-const { content, locale } = Astro.props;
+const { content, locale, path = "/" } = Astro.props;
 const isZh = locale === "zh";
 ---
 
@@ -46,7 +48,12 @@ const isZh = locale === "zh";
           <h3 class="text-xs font-semibold" style="color: var(--ink);">
             {content.footer.colProject}
           </h3>
-          <ul class="mt-3 space-y-2.5 text-sm" style="color: var(--slate);">
+          <ul class="footer-links mt-3 space-y-2.5 text-sm" style="color: var(--slate);">
+            <li>
+              <a href={localPath(locale, "/download/")} class="hover:text-[var(--ink)]">
+                {isZh ? "下载中心" : "Downloads"}
+              </a>
+            </li>
             <li>
               <a
                 href={GITHUB_REPO}
@@ -84,7 +91,7 @@ const isZh = locale === "zh";
           <h3 class="text-xs font-semibold" style="color: var(--ink);">
             {content.footer.colDocs}
           </h3>
-          <ul class="mt-3 space-y-2.5 text-sm" style="color: var(--slate);">
+          <ul class="footer-links mt-3 space-y-2.5 text-sm" style="color: var(--slate);">
             <li>
               <a
                 href={GITHUB_ARCH_DOC}
@@ -106,7 +113,7 @@ const isZh = locale === "zh";
               </a>
             </li>
             <li>
-              <a href="#install" class="hover:text-[var(--ink)]">
+              <a href={localPath(locale, "/docs/installation/")} class="hover:text-[var(--ink)]">
                 {isZh ? "快速安装" : "Quick start"}
               </a>
             </li>
@@ -117,7 +124,7 @@ const isZh = locale === "zh";
           <h3 class="text-xs font-semibold" style="color: var(--ink);">
             {content.footer.colCommunity}
           </h3>
-          <ul class="mt-3 space-y-2.5 text-sm" style="color: var(--slate);">
+          <ul class="footer-links mt-3 space-y-2.5 text-sm" style="color: var(--slate);">
             <li>
               <a
                 href={GITHUB_ISSUES}
@@ -130,14 +137,16 @@ const isZh = locale === "zh";
             </li>
             <li>
               <a
-                href={content.meta.switchLocaleHref}
+                href={alternatePath(locale, path)}
+                lang={isZh ? "en" : "zh-CN"}
+                hreflang={isZh ? "en" : "zh-CN"}
                 class="hover:text-[var(--ink)]"
               >
                 {content.meta.switchLocaleLabel}
               </a>
             </li>
             <li>
-              <a href="https://zetatype.com" class="hover:text-[var(--ink)]">
+              <a href={localPath(locale)} class="hover:text-[var(--ink)]">
                 zetatype.com
               </a>
             </li>
@@ -155,3 +164,9 @@ const isZh = locale === "zh";
     </div>
   </div>
 </footer>
+
+<style>
+  .footer-links a {
+    transition: color 140ms ease;
+  }
+</style>

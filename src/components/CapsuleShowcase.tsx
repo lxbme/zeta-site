@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { navigateTabs } from "./tabNavigation";
 import { Check, Copy } from "lucide-react";
 import ZetaCapsule, {
   CAPSULE_THEME_ORDER,
@@ -81,9 +82,11 @@ export default function CapsuleShowcase({ locale }: CapsuleShowcaseProps) {
         }}
       >
         <div
-          className="inline-flex flex-wrap items-center gap-1 rounded-lg p-1"
+          className="grid w-full grid-cols-2 items-center gap-1 rounded-lg p-1 sm:inline-flex sm:w-auto sm:flex-wrap"
           style={{ backgroundColor: "var(--surface)" }}
           role="tablist"
+          aria-label={isZh ? "胶囊状态" : "Capsule state"}
+          onKeyDown={navigateTabs}
         >
           {stateTabs.map((tab) => {
             const active = tab.id === stateMode;
@@ -92,16 +95,19 @@ export default function CapsuleShowcase({ locale }: CapsuleShowcaseProps) {
                 key={tab.id}
                 type="button"
                 role="tab"
+                id={`capsule-${tab.id}`}
+                aria-controls="capsule-preview"
+                tabIndex={active ? 0 : -1}
                 aria-selected={active}
                 onClick={() => {
                   setStateMode(tab.id);
                   setStreamStep("hint");
                   setSemanticAccepted(false);
                 }}
-                className="cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors"
+                className="cursor-pointer rounded-md px-1 py-2 sm:px-3 text-xs font-medium whitespace-nowrap transition-colors"
                 style={{
                   backgroundColor: active ? "var(--paper)" : "transparent",
-                  color: active ? "var(--ink)" : "var(--slate)",
+                  color: active ? "var(--link)" : "var(--slate)",
                   boxShadow: active
                     ? "0 1px 2px rgba(15,23,42,0.08)"
                     : "none",
@@ -125,6 +131,9 @@ export default function CapsuleShowcase({ locale }: CapsuleShowcaseProps) {
 
       {/* Wallpaper-lit real Wayland floating stage */}
       <div
+        id="capsule-preview"
+        role="tabpanel"
+        aria-labelledby={`capsule-${stateMode}`}
         className="relative flex min-h-[240px] flex-col items-center justify-center px-6 py-14 transition-all duration-300 sm:min-h-[268px]"
         style={{ background: theme.backdropGradient }}
       >
@@ -132,8 +141,8 @@ export default function CapsuleShowcase({ locale }: CapsuleShowcaseProps) {
           className="mb-4 flex items-center gap-1.5 font-mono text-xs"
           style={{
             color: theme.isLight
-              ? "rgba(20, 25, 37, 0.45)"
-              : "rgba(238, 242, 248, 0.45)",
+              ? "rgba(20, 25, 37, 0.68)"
+              : "rgba(238, 242, 248, 0.68)",
           }}
         >
           {stateMode === "candidates" && (
@@ -235,13 +244,14 @@ export default function CapsuleShowcase({ locale }: CapsuleShowcaseProps) {
           backgroundColor: "var(--surface-raised)",
         }}
       >
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
           {CAPSULE_THEME_ORDER.map((id) => {
             const preset = ZETA_CAPSULE_THEMES[id];
             const active = id === themeId;
             return (
               <button
                 key={id}
+                aria-pressed={active}
                 type="button"
                 onClick={() => {
                   setCopied(false);
@@ -271,7 +281,7 @@ export default function CapsuleShowcase({ locale }: CapsuleShowcaseProps) {
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex max-w-full cursor-pointer items-center gap-2 self-start rounded-full border px-3 py-1 font-mono text-[11.5px] [overflow-wrap:anywhere] transition-colors lg:self-auto"
+          className="inline-flex max-w-full cursor-pointer items-center gap-2 self-center rounded-full border px-3 py-1 font-mono text-[11.5px] [overflow-wrap:anywhere] transition-colors lg:self-auto"
           style={{
             backgroundColor: "var(--surface)",
             borderColor: copied ? "var(--emerald)" : "var(--line)",

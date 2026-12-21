@@ -14,10 +14,14 @@
   --surface-raised: #ffffff;
   --ink: #171a24;
   --slate: #566176;
-  --muted: #8490a6;
+  --muted: #657087;
   --cobalt: #3b76f6;
   --cobalt-hover: #2563eb;
+  --action: #2d63e4;
+  --action-hover: #2054cd;
   --cobalt-soft: rgba(59, 118, 246, 0.09);
+  /* Text-size links and current-location markers (AA on paper and surface) */
+  --link: #2459d8;
   --violet: #7c3aed;
   --emerald: #059669;
   --emerald-soft: rgba(5, 150, 105, 0.09);
@@ -30,7 +34,7 @@
   /* Syntax colors for daylight paper editor */
   --syn-kw: #5a4fcf;
   --syn-fn: #2563eb;
-  --syn-str: #0d8a5e;
+  --syn-str: #087650;
   --syn-muted: #8e99ae;
 
   --font-sans: "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB",
@@ -47,10 +51,11 @@ html.dark {
   --surface-raised: #1a202f;
   --ink: #f1f4fa;
   --slate: #98a4ba;
-  --muted: #6f7c94;
+  --muted: #8d9ab3;
   --cobalt: #5c92ff;
   --cobalt-hover: #3b76f6;
   --cobalt-soft: rgba(92, 146, 255, 0.14);
+  --link: #8ab1ff;
   --violet: #a78bfa;
   --emerald: #34d399;
   --emerald-soft: rgba(52, 211, 153, 0.12);
@@ -64,6 +69,14 @@ html.dark {
   --syn-fn: #7cb4ff;
   --syn-str: #5eead4;
   --syn-muted: #64718a;
+}
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
 }
 
 @layer base {
@@ -93,12 +106,52 @@ html.dark {
     font-family: var(--font-mono);
   }
 
-  a:focus-visible,
-  button:focus-visible {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--cobalt) 24%, transparent);
+  }
+
+  /* One focus ring for every interactive element. The outline follows each
+     element's own radius, so pills stay pills and rows stay rows. */
+  :focus-visible {
     outline: 2px solid var(--cobalt);
     outline-offset: 2px;
-    border-radius: 6px;
   }
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+}
+
+/* Visible only when reached with the keyboard */
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 12px;
+  z-index: 60;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 500;
+  transform: translateY(calc(-100% - 16px));
+  transition: transform 160ms ease;
+}
+
+.skip-link:focus-visible {
+  transform: none;
 }
 
 /* Optical display typography tuned distinctly for Latin vs Simplified Chinese */
@@ -128,6 +181,80 @@ html[lang="zh-CN"] .section-title {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.scenario-tabs {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: 3px;
+  margin: 0 auto 16px;
+  padding: 4px;
+  background: color-mix(in srgb, var(--surface) 80%, var(--line));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.scenario-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--slate);
+  cursor: pointer;
+  border-radius: 10px;
+  transition: color 160ms, background-color 160ms, box-shadow 160ms;
+}
+
+.scenario-tabs button:hover {
+  color: var(--ink);
+}
+
+.scenario-tabs button[aria-selected="true"] {
+  color: var(--link);
+  background-color: var(--surface-raised);
+  box-shadow: 0 1px 4px #0a18351a, 0 0 0 1px var(--line);
+}
+
+.demo-line {
+  margin-inline: -0.5rem;
+  padding: 4px 0.5rem;
+  background: linear-gradient(90deg, var(--cobalt-soft), transparent 90%);
+  border-radius: 6px;
+}
+
+.demo-keys button:hover .kbd-cap {
+  border-color: var(--link);
+  color: var(--link);
+}
+
+@media (max-width: 639px) {
+  .scenario-tabs {
+    width: min(100%, 380px);
+    margin-bottom: 12px;
+  }
+  .scenario-tabs button {
+    flex: 1;
+    padding: 6px 0;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .demo-keys {
+    flex: 1;
+    justify-content: space-around;
+    gap: 4px;
+    font-size: 11px;
+  }
+  .demo-keys button {
+    flex-direction: column;
+    min-width: 25%;
+    border-radius: 6px;
+  }
 }
 
 /* Serene porcelain paper sheet elevation */
@@ -312,6 +439,13 @@ html.dark .hero-orb-violet {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
   .hero-orb-blue,
   .hero-orb-violet,

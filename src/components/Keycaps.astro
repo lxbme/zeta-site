@@ -1,0 +1,192 @@
+---
+/* Project all four keys onto one keyboard plane. The cap flares toward the switch. */
+const caps = [
+  { key: "En", col: 2, row: 0, width: 116, lift: 0, tint: "pearl" },
+  { key: "Z", col: 1, row: 0, width: 116, lift: 36, tint: "ink" },
+  { key: "中", col: 0, row: 0, width: 116, lift: 0, tint: "pearl" },
+  { key: "space", col: 0, row: 1, width: 392, lift: 0, tint: "azure" },
+] as const;
+const paints = {
+  pearl: ["#ffffff", "#f7faff", "#e5eafb", "#adbddf", "#c1cfea", "#fff", "#dae2f8", "#b0bada"],
+  ink: ["#464c65", "#272b41", "#171a2b", "#0c1020", "#1f243c", "#636888", "#2a304b", "#151a31"],
+  azure: ["#9ec4ff", "#79a1ff", "#938aff", "#405ad1", "#5f78e9", "#c3ddff", "#7293ff", "#685eda"],
+};
+// Front silhouette of a rounded rectangle in the projection below.
+function wall(w: number, h: number) {
+  const edge = (inset: number, y: number, direction: boolean) => {
+    const r = 17 + inset / 2;
+    const pts = [
+      [-inset, r - inset],
+      [-inset, -inset],
+      [r - inset, -inset],
+
+      [w + inset, h + inset - r],
+      [w + inset, h + inset],
+      [w + inset - r, h + inset],
+      [r - inset, h + inset],
+      [-inset, h + inset],
+      [-inset, h + inset - r],
+    ];
+    // The left and right extrema are partway around the corner curves.
+    const p = (x: number, v: number) => [x + 0.65 * v, y - 0.32 * x + 0.64 * v];
+    const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
+    const [a, b, c, g, j, k, l, m, n] = pts.map(([x, v]) => p(x, v));
+    const t = 0.65 / 1.65;
+    const left = mix(mix(a, b, t), mix(b, c, t), t);
+    const right = mix(mix(g, j, t), mix(j, k, t), t);
+    const points = [left, mix(a, b, t), a, n, m, l, k, mix(j, k, t), right];
+    const [start, q1, q2, l1, q3, q4, l2, q5, q6] = direction ? points : points.reverse();
+    return `${direction ? "M" : "L"}${start}Q${q1} ${q2}L${l1}Q${q3} ${q4}L${l2}Q${q5} ${q6}`;
+  };
+  return edge(0, 0, true) + edge(7, 39, false) + "Z";
+}
+---
+
+<svg class="keycaps" viewBox="0 0 602 408" fill="none" aria-hidden="true">
+  <defs>
+    <pattern
+      id="key-grid"
+      width="69"
+      height="64"
+      patternUnits="userSpaceOnUse"
+      patternTransform="matrix(1 -.32 .65 .64 49 226)"
+    >
+      <path d="M0 64V0H69" stroke="currentColor" stroke-width="1.1" opacity=".11" />
+      <path
+        d="M0 6V0H6M63 0H69V6M0 58V64H6M63 64H69V58"
+        stroke="currentColor"
+        stroke-width="1.2"
+        opacity=".22"
+      />
+    </pattern>
+    <radialGradient id="key-fade">
+      <stop offset=".44" stop-color="white" />
+      <stop offset="1" stop-color="white" stop-opacity="0" />
+    </radialGradient>
+    <mask id="key-mask">
+      <ellipse cx="306" cy="216" rx="427" ry="228" fill="url(#key-fade)" />
+    </mask>
+    <linearGradient id="key-z" x1="31" y1="30" x2="85" y2="84" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#77cbff" />
+      <stop offset=".5" stop-color="#a2a2ff" />
+      <stop offset="1" stop-color="#eda1ff" />
+    </linearGradient>
+    {Object.entries(paints).map(([name, c]) => (
+      <>
+        <linearGradient id={name + "-face"} x1=".1" y1="0" x2=".8" y2="1">
+          <stop stop-color={c[0]} />
+          <stop offset=".58" stop-color={c[1]} />
+          <stop offset="1" stop-color={c[2]} />
+        </linearGradient>
+        {[116, 392].map((w) => {
+          const corner = 79 / (w + 75.4);
+          return (
+            <linearGradient id={name + w} x1="0" y1=".59" x2="1" y2=".35">
+              <stop stop-color={c[3]} />
+              <stop offset={corner - 0.085} stop-color={c[4]} />
+              <stop offset={corner} stop-color={c[5]} />
+              <stop offset={corner + 0.09} stop-color={c[6]} />
+              <stop offset="1" stop-color={c[7]} />
+            </linearGradient>
+          );
+        })}
+      </>
+    ))}
+    <filter id="key-shadow" x="-55%" y="-100%" width="230%" height="340%">
+      <feGaussianBlur stdDeviation="16" />
+    </filter>
+    <filter id="key-tight" x="-45%" y="-75%" width="200%" height="280%">
+      <feGaussianBlur stdDeviation="5" />
+    </filter>
+    <filter id="key-grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="3" stitchTiles="stitch" />
+    </filter>
+  </defs>
+  <rect
+    x="-140"
+    width="890"
+    height="450"
+    fill="url(#key-grid)"
+    mask="url(#key-mask)"
+    color="var(--slate)"
+  />
+  {caps.map(({ key, col, row, width: w, lift, tint }) => {
+    const h = row ? 93 : 116;
+    const x = 44 + col * 138 + row * 89;
+    const y = 166 - col * 44.16 + row * 88;
+    return (
+      <g transform={`translate(${x} ${y})`}>
+        <g transform="translate(4 53)" filter="url(#key-shadow)" opacity=".44">
+          <rect
+            width={w + 6}
+            height={h + 10}
+            rx="20"
+            transform="matrix(1 -.32 .65 .64 0 0)"
+            fill={row ? "#514ad7" : "#333f91"}
+          />
+        </g>
+        <g transform="translate(0 44)" filter="url(#key-tight)" opacity={lift ? ".13" : ".35"}>
+          <rect
+            width={w + 3}
+            height={h + 3}
+            rx="20"
+            transform="matrix(1 -.32 .65 .64 0 0)"
+            fill="#2d3977"
+          />
+        </g>
+        <g transform={`translate(0 ${-lift})`}>
+          <path d={wall(w, h)} fill={`url(#${tint}${w})`} stroke={paints[tint][3]} stroke-width=".8" />
+          <g transform="matrix(1 -.32 .65 .64 0 0)">
+            <rect
+              width={w}
+              height={h}
+              rx="17"
+              fill={`url(#${tint}-face)`}
+              stroke={paints[tint][5]}
+              stroke-width="2.4"
+            />
+            <rect
+              x="4"
+              y="4"
+              width={w - 8}
+              height={h - 8}
+              rx="14"
+              stroke={key === "Z" ? "#ffffff19" : "#ffffff70"}
+              stroke-width="1.5"
+            />
+            <rect width={w} height={h} rx="17" filter="url(#key-grain)" opacity=".048" />
+            {key === "Z" ? (
+              <path
+                d="M32 31H84L32 85H84"
+                stroke="url(#key-z)"
+                stroke-width="14"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            ) : row ? (
+              <path
+                d="M152 39V54H240V39"
+                stroke="white"
+                stroke-opacity=".95"
+                stroke-width="6"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              />
+            ) : (
+              <text x="58" y="74" fill="#475577" font-size="44" text-anchor="middle" font-weight="600">
+                {key}
+              </text>
+            )}
+          </g>
+        </g>
+      </g>
+    );
+  })}
+</svg>
+<style>
+  .keycaps {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+</style>

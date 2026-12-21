@@ -1,0 +1,146 @@
+---
+import { Check, Copy } from "lucide-react";
+
+interface Props {
+  code: string;
+  zh: boolean;
+}
+const { code, zh } = Astro.props;
+---
+
+<div class="command" data-command>
+  <button
+    type="button"
+    data-copy
+    aria-label={zh ? "复制命令" : "Copy command"}
+    title={zh ? "复制命令" : "Copy command"}
+  >
+    <Copy size={16} />
+    <Check size={16} />
+    <span aria-live="polite">{zh ? "复制" : "Copy"}</span>
+  </button>
+  <pre dir="ltr"><code>{code.split("\n").map(line => <span>{line}</span>)}</code></pre>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((button) => {
+    const code = button.parentElement!.querySelector("code")!;
+    const label = button.querySelector("span")!;
+    const original = label.textContent;
+    const zh = document.documentElement.lang.startsWith("zh");
+    let timer: number;
+    button.addEventListener("click", async () => {
+      const command = Array.from(code.children, (line) => line.textContent).join("\n");
+      try {
+        await navigator.clipboard.writeText(command);
+        button.classList.add("copied");
+        label.textContent = zh ? "已复制" : "Copied";
+      } catch {
+        const selection = window.getSelection();
+        selection?.selectAllChildren(code);
+        label.textContent = zh ? "请手动复制" : "Copy manually";
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        label.textContent = original;
+        button.classList.remove("copied");
+      }, 2100);
+    });
+  });
+</script>
+
+<style>
+  .command {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 17px 16px 21px;
+    border: 1px solid var(--code-border);
+    border-radius: 13px;
+    color: #eef2ff;
+    background: var(--code-bg);
+    text-align: left;
+  }
+  pre {
+    font-size: 13px;
+    line-height: 1.8;
+    margin-block: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  code span {
+    display: block;
+    padding-left: 1.7em;
+    position: relative;
+  }
+  code span::before {
+    content: "$";
+    position: absolute;
+    left: 0;
+    color: #8eb4ff;
+    user-select: none;
+  }
+  button {
+    order: 1;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 11px;
+    cursor: pointer;
+    line-height: 1.55;
+    font-size: 13px;
+    border: 1px solid #ffffff20;
+    color: #eef2ff;
+    border-radius: 8px;
+    background: #ffffff0c;
+  }
+  button:hover {
+    background: #ffffff19;
+  }
+  button.copied {
+    color: #8be6cf;
+  }
+  button:not(.copied) :global(svg + svg),
+  .copied :global(svg:first-child) {
+    display: none;
+  }
+  @media (max-width: 640px) {
+    .command {
+      display: flow-root;
+      padding: 15px;
+    }
+    pre {
+      font-size: 12px;
+      line-height: 2;
+    }
+    button {
+      float: right;
+      position: relative;
+      z-index: 1;
+      margin: -7px -4px -6px 8px;
+      padding: 8px;
+    }
+    button span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    button:focus span {
+      width: auto;
+      height: auto;
+      white-space: nowrap;
+      inset: auto 0 calc(100% + 3px) auto;
+      padding: 4px 8px;
+      clip-path: none;
+      background: var(--code-bg);
+      border-radius: 6px;
+    }
+  }
+</style>

@@ -1,14 +1,30 @@
 ---
 import { GITHUB_REPO, type Locale, type SiteContent } from "../i18n/content";
+import { localPath, alternatePath } from "../i18n/routes";
+import { Menu, X } from "lucide-react";
+import GitHubMark from "./GitHubMark.astro";
 import ZetaMark from "./ZetaMark.astro";
 
 interface Props {
   content: SiteContent;
   locale: Locale;
+  path?: string;
 }
 
-const { content, locale } = Astro.props;
-const homeHref = locale === "zh" ? "/zh/" : "/";
+const { content, locale, path = "/" } = Astro.props;
+const homeHref = localPath(locale);
+const zh = locale === "zh";
+const download = localPath(locale, "/download/");
+const links = [
+  path === "/" ? [content.nav.moments, homeHref + "#moments"] : [zh ? "产品概览" : "Overview", homeHref],
+  [content.nav.capsule, homeHref + "#capsule"],
+  [content.nav.architecture, homeHref + "#architecture"],
+  [content.nav.privacy, homeHref + "#privacy"],
+  ...(path === "/" ? [[content.nav.install, homeHref + "#install"]] : []),
+  [zh ? "文档" : "Docs", homeHref + "docs/"],
+  [zh ? "下载" : "Download", download],
+];
+const active = path === "/" ? null : path === "/download/" ? download : homeHref + "docs/";
 ---
 
 <header
@@ -25,32 +41,27 @@ const homeHref = locale === "zh" ? "/zh/" : "/";
       <span>Zeta</span>
     </a>
 
-    <nav
-      aria-label="Primary"
-      class="hidden items-center gap-8 text-[13px] font-medium md:flex"
-      style="color: var(--slate);"
-    >
-      <a href="#moments" class="transition-colors hover:text-[var(--ink)]">
-        {content.nav.moments}
-      </a>
-      <a href="#capsule" class="transition-colors hover:text-[var(--ink)]">
-        {content.nav.capsule}
-      </a>
-      <a href="#architecture" class="transition-colors hover:text-[var(--ink)]">
-        {content.nav.architecture}
-      </a>
-      <a href="#privacy" class="transition-colors hover:text-[var(--ink)]">
-        {content.nav.privacy}
-      </a>
-      <a href="#install" class="transition-colors hover:text-[var(--ink)]">
-        {content.nav.install}
+    <nav aria-label={zh ? "主导航" : "Primary"} class="site-nav" id="site-nav">
+      {links.map(([label, href]) => (
+        <a
+          href={href}
+          aria-current={active === href ? "location" : undefined}
+          class:list={{ "nav-download": href === download }}
+        >
+          {label}
+        </a>
+      ))}
+      <a href={GITHUB_REPO} target="_blank" rel="noreferrer" class="nav-github">
+        GitHub
       </a>
     </nav>
 
     <div class="flex items-center gap-2">
       <a
-        href={content.meta.switchLocaleHref}
-        class="rounded-full px-2.5 py-1 text-xs font-medium transition-colors hover:bg-[var(--surface)]"
+        href={alternatePath(locale, path)}
+        lang={zh ? "en" : "zh-CN"}
+        hreflang={zh ? "en" : "zh-CN"}
+        class="rounded-full px-2.5 py-1 text-xs font-medium transition-colors hover:bg-[var(--surface)] hover:text-[var(--ink)]"
         style="color: var(--slate);"
       >
         {content.meta.switchLocaleLabel}
@@ -61,7 +72,7 @@ const homeHref = locale === "zh" ? "/zh/" : "/";
         type="button"
         aria-label={content.nav.themeToggleLabel}
         title={content.nav.themeToggleLabel}
-        class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-[var(--surface)]"
+        class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-[var(--surface)] hover:text-[var(--ink)]"
         style="color: var(--slate);"
       >
         <svg
@@ -106,24 +117,27 @@ const homeHref = locale === "zh" ? "/zh/" : "/";
         class="hidden h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-[var(--surface)] sm:inline-flex"
         style="color: var(--ink);"
       >
-        <svg
-          class="h-4 w-4"
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          aria-hidden="true"
-        >
-          <path
-            d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
-          ></path>
-        </svg>
+        <GitHubMark />
       </a>
 
-      <a
-        href="#install"
-        class="rounded-full whitespace-nowrap bg-[var(--cobalt)] px-4 py-1.5 text-xs font-medium text-white shadow-[0_4px_14px_rgba(59,118,246,0.28)] transition-colors hover:bg-[var(--cobalt-hover)]"
+      {active !== download && (
+        <a
+          href={download}
+          class="hidden min-[900px]:inline-flex rounded-full whitespace-nowrap bg-[var(--action)] px-4 py-1.5 text-xs font-medium text-white shadow-[0_4px_14px_rgba(59,118,246,0.28)] transition-[background-color,transform] hover:bg-[var(--action-hover)] active:translate-y-px"
+        >
+          {zh ? "下载 Zeta" : "Get Zeta"}
+        </a>
+      )}
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-expanded="false"
+        aria-controls="site-nav"
+        aria-label={zh ? "导航菜单" : "Menu"}
       >
-        {content.nav.downloadCta}
-      </a>
+        <Menu size={19} />
+        <X size={19} />
+      </button>
     </div>
   </div>
 </header>
@@ -136,9 +150,195 @@ const homeHref = locale === "zh" ? "/zh/" : "/";
       const root = document.documentElement;
       const nextDark = !root.classList.contains("dark");
       root.classList.toggle("dark", nextDark);
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute("content", nextDark ? "#10131c" : "#fcfdfe");
       try {
         localStorage.setItem("zeta-site-theme", nextDark ? "dark" : "light");
       } catch {}
     });
   })();
 </script>
+
+<script>
+  const trigger = document.querySelector<HTMLButtonElement>(".menu-toggle")!;
+  const menu = document.querySelector("#site-nav")!;
+  function toggleMenu(open: boolean) {
+    trigger.setAttribute("aria-expanded", String(open));
+    menu.classList.toggle("expanded", open);
+  }
+  document.addEventListener("click", (event) => {
+    const open = trigger.contains(event.target as Node) && !menu.classList.contains("expanded");
+    toggleMenu(open);
+    // The desktop nav precedes the toggle in the DOM. Enter it on keyboard activation.
+    if (open && event.detail === 0) menu.querySelector("a")?.focus();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menu.classList.contains("expanded")) {
+      toggleMenu(false);
+      trigger.focus();
+    }
+  });
+  document.addEventListener("focusin", (e) => {
+    if (e.target !== trigger && !menu.contains(e.target as Node)) toggleMenu(false);
+  });
+  matchMedia("(min-width: 900px)").addEventListener("change", () => toggleMenu(false));
+
+  const sections = Array.from(menu.querySelectorAll<HTMLAnchorElement>("a[href*='#']")).flatMap((link) => {
+    const section = link.pathname === location.pathname && document.getElementById(link.hash.slice(1));
+    return section ? [{ link, section }] : [];
+  });
+
+  if (sections.length) {
+    function updateLocation() {
+      const current = sections.findLast(({ section }) => section.getBoundingClientRect().top <= 100);
+      for (const { link } of sections) {
+        if (link === current?.link) {
+          if (!link.hasAttribute("aria-current")) link.setAttribute("aria-current", "location");
+        } else link.removeAttribute("aria-current");
+      }
+    }
+    window.addEventListener("scroll", updateLocation, { passive: true });
+    window.addEventListener("resize", updateLocation);
+    updateLocation();
+  }
+</script>
+<style>
+  .site-nav {
+    display: flex;
+    align-self: stretch;
+    gap: clamp(18px, 2.4vw, 36px);
+    color: var(--slate);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .site-nav a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    transition: color 140ms ease;
+  }
+  .site-nav a:hover {
+    color: var(--ink);
+  }
+  .site-nav a[aria-current] {
+    color: var(--link);
+  }
+  /* The current section sits on the header rule, like a caret on a baseline. */
+  .site-nav a[aria-current]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+    background: var(--cobalt);
+  }
+  .site-nav a:focus-visible {
+    outline-offset: -2px;
+    border-radius: 6px;
+  }
+  .nav-github {
+    display: none !important;
+  }
+  @media (min-width: 900px) {
+    .site-nav .nav-download:not([aria-current]) {
+      display: none;
+    }
+  }
+  .menu-toggle {
+    display: none;
+    width: 34px;
+    height: 34px;
+    margin-right: -6px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color 140ms ease;
+  }
+  .menu-toggle:hover,
+  .menu-toggle[aria-expanded="true"] {
+    background: var(--surface);
+  }
+  .menu-toggle[aria-expanded="false"] :global(svg:last-child),
+  .menu-toggle[aria-expanded="true"] :global(svg:first-child) {
+    display: none;
+  }
+  @media (max-width: 899px) {
+    .menu-toggle {
+      display: flex;
+    }
+    .site-nav {
+      display: none;
+    }
+    :global(body:has(#site-nav.expanded)) {
+      overflow: hidden;
+    }
+    .site-nav.expanded {
+      max-height: calc(100dvh - 65px);
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      gap: 2px 8px;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 14px 14px;
+      box-shadow: 0 18px 30px -12px #151d3324;
+      transition:
+        opacity 180ms ease,
+        translate 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @starting-style {
+      .site-nav.expanded {
+        opacity: 0;
+        translate: 0 -6px;
+      }
+    }
+    /* Keep the backdrop outside the scrolling list on short screens. */
+    header:has(.expanded)::before {
+      content: "";
+      position: absolute;
+      top: 100%;
+      inset-inline: 0;
+      height: calc(100dvh - 64px);
+      background: color-mix(in srgb, var(--ink) 18%, transparent);
+    }
+    :global(.dark) header:has(.expanded)::before {
+      background: #05070cb0;
+    }
+    .site-nav a {
+      padding: 11px 12px;
+      border-radius: 10px;
+    }
+    .site-nav a:hover {
+      background: var(--surface);
+    }
+    .site-nav a[aria-current] {
+      background: var(--cobalt-soft);
+    }
+    .site-nav a[aria-current]::after {
+      display: none;
+    }
+  }
+  @media (max-width: 639px) {
+    .site-nav .nav-github {
+      display: flex !important;
+    }
+    .site-nav .nav-github:nth-child(odd) {
+      grid-column: 1 / -1;
+      margin-top: 6px;
+      padding-top: 13px;
+      border-top: 1px solid var(--line);
+      border-radius: 0;
+    }
+    .site-nav .nav-github:hover {
+      background: none;
+      color: var(--ink);
+    }
+  }
+</style>

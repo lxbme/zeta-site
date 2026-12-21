@@ -1,0 +1,878 @@
+---
+import {
+  BookOpen,
+  Download,
+  PackageOpen,
+  LifeBuoy,
+  Search,
+  ChevronRight,
+  ChevronLeft,
+  ArrowUpRight,
+  Info,
+  List,
+  X,
+  MessageSquare,
+  FileText,
+} from "lucide-react";
+import type { Doc } from "../i18n/docs";
+import { GITHUB_ISSUES, type Locale } from "../i18n/content";
+import { localPath, platforms, platformNames } from "../i18n/routes";
+import Command from "./Command.astro";
+import PlatformMark from "./PlatformMark.astro";
+
+interface Props {
+  docs: Doc[];
+  path: string;
+  locale: Locale;
+}
+const { docs, path, locale } = Astro.props;
+const zh = locale === "zh";
+const current = docs.findIndex((d) => d.path === path);
+const article = docs[current];
+const groups = [
+  { name: zh ? "快速开始" : "Getting started", items: docs.filter((doc) => !doc.platform) },
+  { name: zh ? "平台指南" : "Platform guides", items: docs.filter((doc) => doc.platform) },
+];
+const icons = [BookOpen, Download, PackageOpen, LifeBuoy];
+const toc = zh ? "本页目录" : "On this page";
+const search = zh ? "搜索文档" : "Search docs";
+const href = (path: string) => localPath(locale, path);
+const neighbors = [docs[current - 1], docs[current + 1]];
+---
+
+<main id="main" class="docs-shell">
+  <div class="mobile-tools">
+    <button type="button" data-nav-toggle aria-expanded="false" aria-controls="doc-nav">
+      <List size={17} />
+      {zh ? "文档目录" : "Docs menu"}
+    </button>
+    <button type="button" data-search-open>
+      <Search size={16} />
+      {search}
+    </button>
+  </div>
+  <aside id="doc-nav">
+    <button type="button" data-search-open class="search-box">
+      <Search size={16} />
+      {search}
+      <kbd>Ctrl K</kbd>
+    </button>
+    {groups.map((group) => (
+      <nav aria-label={group.name}>
+        <h2>{group.name}</h2>
+        {group.items.map((doc, i) => {
+          const Icon = icons[i];
+          return (
+            <a href={href(doc.path)} aria-current={path === doc.path ? "page" : undefined}>
+              {doc.platform ? <PlatformMark platform={doc.platform} size={18} /> : <Icon size={17} />}
+              {doc.label}
+            </a>
+          );
+        })}
+      </nav>
+    ))}
+  </aside>
+  <article>
+    <nav class="crumbs" aria-label={zh ? "面包屑" : "Breadcrumb"}>
+      <a href={href("/docs/")}>{zh ? "文档" : "Docs"}</a>
+      <ChevronRight size={14} />
+      <span>{article.platform ? groups[1].name : groups[0].name}</span>
+    </nav>
+    <h1>
+      {article.platform && <PlatformMark platform={article.platform} size={40} />}
+      {article.title}
+    </h1>
+    <p class="lead">{article.lead}</p>
+    <details class="mobile-toc">
+      <summary>{toc}</summary>
+      {article.sections.map((s) => (
+        <a href={"#" + s.id}>{s.title}</a>
+      ))}
+    </details>
+    {article.sections.map(({ id, title, blocks }, i) => (
+      <section id={id}>
+        <h2>
+          {article.steps && <span class="step">{i + 1}</span>}
+          <a href={"#" + id}>{title}</a>
+        </h2>
+        {blocks.map((block) =>
+          typeof block === "string" ? (
+            <p>{block.split("`").map((part, i) => (i % 2 ? <code>{part}</code> : part))}</p>
+          ) : "cmd" in block ? (
+            <Command code={block.cmd} {zh} />
+          ) : "note" in block ? (
+            <aside class="hint">
+              <Info size={18} />
+              <p>{block.note}</p>
+            </aside>
+          ) : (
+            <a class="article-link" href={block.link.endsWith(".sh") ? block.link : href(block.link)}>
+              {block.label}
+              {block.link.endsWith(".sh") ? <ArrowUpRight size={15} /> : <ChevronRight size={15} />}
+            </a>
+          ),
+        )}
+        {id === "platforms" && (
+          <div class="platform-index">
+            {platforms.map((platform) => (
+              <a href={href("/guides/" + platform + "/")}>
+                <PlatformMark {platform} />
+                {platformNames[platform]}
+                <ChevronRight size={16} />
+              </a>
+            ))}
+          </div>
+        )}
+      </section>
+    ))}
+    <div class="pager">
+      {neighbors.map(
+        (doc, i) =>
+          doc && (
+            <a href={href(doc.path)} class:list={{ next: i === 1 }}>
+              {i === 0 && <ChevronLeft size={17} />}
+              <span>
+                <small>{i === 0 ? (zh ? "上一篇" : "Previous") : zh ? "下一篇" : "Next"}</small>
+                {doc.label}
+              </span>
+              {i === 1 && <ChevronRight size={17} />}
+            </a>
+          ),
+      )}
+    </div>
+  </article>
+  <aside class="article-toc">
+    <h2>{toc}</h2>
+    <nav aria-label={toc}>
+      {article.sections.map((s, i) => (
+        <a href={"#" + s.id} aria-current={i === 0 ? "location" : undefined}>
+          {s.title}
+        </a>
+      ))}
+    </nav>
+    <a href={GITHUB_ISSUES} class="help" target="_blank" rel="noreferrer">
+      <MessageSquare size={15} />
+      {zh ? "反馈问题" : "Report an issue"}
+      <ArrowUpRight size={14} />
+    </a>
+  </aside>
+  <dialog id="search-docs" aria-label={search}>
+    <div class="search-field">
+      <Search size={19} />
+      <input
+        autofocus
+        type="search"
+        aria-label={search}
+        placeholder={zh ? "搜索文档或命令…" : "Search docs or commands…"}
+      />
+      <button type="button" aria-label={zh ? "关闭" : "Close"}>
+        <X size={18} />
+      </button>
+    </div>
+    <div class="results">
+      {docs.map((doc) => (
+        <a data-page href={href(doc.path)}>
+          <FileText size={17} />
+          {doc.title}
+        </a>
+      ))}
+      {docs.map((doc) => doc.sections.map((s) => (
+        <a
+          hidden
+          href={href(doc.path) + "#" + s.id}
+          data-terms={s.blocks
+            .map((b) =>
+              typeof b === "string" ? b : "cmd" in b ? b.cmd : "note" in b ? b.note : b.label,
+            )
+            .join(" ")}
+        >
+          <ChevronRight size={16} />
+          <span>
+            {s.title} <small>{doc.title}</small>
+          </span>
+        </a>
+      )))}
+      <p hidden>{zh ? "没有匹配的内容，试试其他关键词。" : "No results. Try another term."}</p>
+    </div>
+    <div class="search-keys" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd>{zh ? "选择" : "Move"}</span>
+      <span><kbd>Enter</kbd>{zh ? "打开" : "Open"}</span>
+      <span><kbd>Esc</kbd>{zh ? "关闭" : "Close"}</span>
+    </div>
+  </dialog>
+</main>
+
+<script>
+  const navToggle = document.querySelector<HTMLButtonElement>("[data-nav-toggle]")!;
+  const nav = document.getElementById("doc-nav")!;
+  function toggleNav(open: boolean) {
+    nav.classList.toggle("open", open);
+    navToggle.setAttribute("aria-expanded", String(open));
+  }
+  document.addEventListener("click", (event) => {
+    const target = event.target as Element;
+    if (navToggle.contains(target)) {
+      const open = !nav.classList.contains("open");
+      toggleNav(open);
+      if (open && event.detail === 0) nav.querySelector("a")?.focus();
+    } else if (!nav.contains(target) || target.closest("a")) toggleNav(false);
+  });
+  document.addEventListener("focusin", (event) => {
+    if (event.target !== navToggle && !nav.contains(event.target as Node)) toggleNav(false);
+  });
+  matchMedia("(max-width: 790px)").addEventListener("change", () => toggleNav(false));
+  document.querySelectorAll(".mobile-toc a").forEach((a) =>
+    a.addEventListener("click", () => {
+      a.closest("details")!.open = false;
+    }),
+  );
+  const sections = [...document.querySelectorAll<HTMLElement>("article section")];
+  const anchors = document.querySelectorAll<HTMLAnchorElement>(".article-toc nav a");
+  function updateContents() {
+    let index = 0;
+    sections.forEach((s, i) => {
+      if (s.getBoundingClientRect().top <= 130) index = i;
+    });
+    if (window.scrollY > 0 && window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2)
+      index = sections.length - 1;
+    if (anchors[index]?.hasAttribute("aria-current")) return;
+    anchors.forEach((a, i) => {
+      if (i === index) a.setAttribute("aria-current", "location");
+      else a.removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("scroll", updateContents, { passive: true });
+  updateContents();
+
+  const dialog = document.querySelector<HTMLDialogElement>("#search-docs")!;
+  const field = dialog.querySelector("input")!;
+  const results = [...dialog.querySelectorAll<HTMLAnchorElement>(".results a")];
+  const empty = dialog.querySelector("p")!;
+  const terms = results.map((a) => [a.textContent, a.dataset.terms].join(" ").toLowerCase());
+  function filter() {
+    const query = field.value.trim().toLowerCase();
+    results.forEach((a, i) => {
+      a.hidden = query ? !terms[i].includes(query) : !a.hasAttribute("data-page");
+      a.removeAttribute("data-first");
+    });
+    // Enter opens the first match, so mark it while typing.
+    results.find((a) => !a.hidden)?.setAttribute("data-first", "");
+    empty.hidden = results.some((a) => !a.hidden);
+    dialog.querySelector(".results")!.scrollTop = 0;
+  }
+  function openSearch() {
+    toggleNav(false);
+    field.value = "";
+    filter();
+    dialog.showModal();
+    field.focus();
+  }
+  field.addEventListener("input", filter);
+  document
+    .querySelectorAll("[data-search-open]")
+    .forEach((b) => b.addEventListener("click", openSearch));
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog || (e.target as Element).closest("a,button")) dialog.close();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.isComposing) return;
+    if (e.key === "Escape" && nav.classList.contains("open")) {
+      toggleNav(false);
+      navToggle.focus();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (dialog.open) dialog.close();
+      else openSearch();
+    }
+    if (!dialog.open) return;
+    const items = results.filter((a) => !a.hidden);
+    const i = items.findIndex((a) => a === document.activeElement);
+    if (e.key === "Enter" && field === document.activeElement) {
+      e.preventDefault();
+      items[0]?.click();
+    }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const next = e.key === "ArrowDown" ? i + 1 : i === -1 ? items.length - 1 : i - 1;
+      (items[next] ?? field).focus();
+    }
+  });
+  if (navigator.userAgent.includes("Macintosh"))
+    document.querySelector(".search-box kbd")!.textContent = "⌘ K";
+</script>
+<style>
+  .docs-shell {
+    --accent: var(--link);
+    --label: color-mix(in srgb, var(--slate) 78%, var(--ink));
+    display: grid;
+    grid-template-columns: 206px minmax(0, 1fr) 185px;
+    gap: clamp(38px, 4.4vw, 70px);
+    max-width: 1232px;
+    margin: auto;
+    padding: 42px 36px 70px;
+    align-items: start;
+  }
+  .docs-shell :global(svg) {
+    flex: none;
+  }
+  button {
+    cursor: pointer;
+  }
+  a,
+  button {
+    transition:
+      background-color 0.14s,
+      color 0.14s,
+      border-color 0.14s;
+  }
+  #doc-nav,
+  .article-toc {
+    position: sticky;
+    top: 104px;
+    max-height: calc(100dvh - 122px);
+    overflow-y: auto;
+  }
+  .search-box,
+  .mobile-tools button,
+  #doc-nav a,
+  .crumbs,
+  .hint,
+  .article-link,
+  .article-toc .help,
+  .search-field,
+  .platform-index a,
+  .pager a {
+    display: flex;
+    align-items: center;
+  }
+  .search-box {
+    width: 100%;
+    color: var(--slate);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 9px 11px;
+    gap: 9px;
+    font-size: 13px;
+  }
+  .search-box:hover {
+    border-color: var(--line-strong);
+  }
+  kbd {
+    margin-left: auto;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    padding: 0 4px;
+    background: var(--surface-raised);
+  }
+  #doc-nav nav {
+    margin-top: 29px;
+  }
+  #doc-nav h2,
+  .article-toc h2 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 10px;
+  }
+  #doc-nav h2 {
+    padding-inline: 12px;
+  }
+  #doc-nav a {
+    font-size: 14px;
+    color: var(--slate);
+    padding: 8px 12px;
+    border-radius: 8px;
+    gap: 12px;
+    margin-block: 2px;
+  }
+  #doc-nav a:hover,
+  .platform-index a:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
+  #doc-nav a[aria-current] {
+    color: var(--accent);
+    background: var(--cobalt-soft);
+    font-weight: 500;
+  }
+  .article-toc {
+    padding-top: 4px;
+  }
+  .article-toc a {
+    display: block;
+    font-size: 13px;
+    color: var(--slate);
+  }
+  .article-toc nav a {
+    padding: 6px 0 6px 15px;
+    border-left: 1px solid var(--line-strong);
+  }
+  .article-toc a:hover,
+  .crumbs a:hover,
+  article h2 a:hover,
+  .pager a:hover {
+    color: var(--accent);
+  }
+  /* Section anchors reveal their link target on hover or keyboard focus. */
+  article h2 a::after {
+    content: "#";
+    margin-left: 0.4em;
+    color: var(--muted);
+    font-weight: 400;
+    opacity: 0;
+    transition: opacity 0.14s;
+  }
+  article h2:hover a::after,
+  article h2 a:focus-visible::after {
+    opacity: 1;
+  }
+  .article-toc a[aria-current] {
+    color: var(--accent);
+    border-left: 2px solid var(--cobalt);
+    padding-left: 14px;
+    font-weight: 500;
+  }
+  .article-toc .help {
+    gap: 8px;
+    border-top: 1px solid var(--line);
+    margin-top: 24px;
+    padding-top: 19px;
+  }
+  .crumbs {
+    gap: 9px;
+    color: var(--slate);
+    font-size: 13px;
+  }
+  .crumbs a {
+    color: var(--accent);
+  }
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    font-size: clamp(35px, 3.1vw, 44px);
+    line-height: 1.22;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    margin: 18px 0 13px;
+    text-wrap: balance;
+  }
+  article {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  article p {
+    color: var(--label);
+    font-size: 16px;
+    line-height: 1.8;
+    text-wrap: pretty;
+  }
+  article .lead {
+    font-size: 17px;
+    color: var(--slate);
+    line-height: 1.7;
+  }
+  article h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    font-size: 24px;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+  }
+  article h2:lang(zh),
+  h1:lang(zh) {
+    letter-spacing: 0;
+  }
+  article section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 40px;
+    scroll-margin-top: 98px;
+  }
+  article section:first-of-type {
+    border-top: 1px solid var(--line);
+    padding-top: 33px;
+    margin-top: 30px;
+  }
+  article section + section {
+    margin-top: 44px;
+  }
+  .step {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 29px;
+    height: 29px;
+    border-radius: 50%;
+    background: var(--cobalt-soft);
+    color: var(--accent);
+    font: 500 15px var(--font-mono);
+  }
+  p code {
+    font-size: 0.87em;
+    padding: 2px 5px;
+    color: var(--ink);
+    border-radius: 5px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .hint {
+    gap: 11px;
+    padding: 15px 18px;
+    background: color-mix(in srgb, var(--cobalt) 6%, var(--paper));
+    border: 1px solid color-mix(in srgb, var(--cobalt) 16%, transparent);
+    border-radius: 11px;
+    align-items: flex-start;
+    color: var(--accent);
+  }
+  .hint :global(svg) {
+    margin-top: 4px;
+  }
+  .hint p {
+    font-size: 14px;
+  }
+  .article-link {
+    width: fit-content;
+    color: var(--accent);
+    gap: 5px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .article-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .platform-index {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .platform-index a {
+    gap: 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    font-weight: 500;
+    padding: 16px;
+  }
+  .platform-index a :global(svg:last-child) {
+    margin-left: auto;
+    color: var(--slate);
+  }
+  .pager {
+    margin-top: 52px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line-strong);
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+  }
+  .pager a {
+    gap: 12px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .pager small {
+    display: block;
+    font-weight: 400;
+    color: var(--slate);
+  }
+  .pager .next {
+    margin-left: auto;
+    text-align: right;
+  }
+  .mobile-tools,
+  .mobile-toc {
+    display: none;
+  }
+  :global(body:has(#search-docs[open])) {
+    overflow: hidden;
+  }
+  dialog {
+    border-radius: 16px;
+    margin: min(12dvh, 110px) auto 0;
+    max-height: 85dvh;
+    background: var(--paper);
+    color: var(--ink);
+    width: min(560px, 92vw);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 24px 100px #10162740;
+  }
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+    animation: docs-search-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  dialog[open]::backdrop {
+    animation: docs-search-fade 200ms ease;
+  }
+  @keyframes docs-search-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.985);
+    }
+  }
+  @keyframes docs-search-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  dialog::backdrop {
+    background: #0f173366;
+    backdrop-filter: blur(4px);
+  }
+  .search-field {
+    padding: 12px 18px;
+    gap: 12px;
+    color: var(--slate);
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .search-field input {
+    outline: none;
+    flex: 1;
+    min-width: 0;
+    color: var(--ink);
+  }
+  .search-field input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+  .search-field button {
+    padding: 8px;
+    border-radius: 8px;
+  }
+  .search-field button:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .results {
+    padding: 9px;
+    max-height: 55dvh;
+    overscroll-behavior: contain;
+    overflow: auto;
+  }
+  .results a:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    border-radius: 7px;
+    padding: 10px 12px;
+  }
+  .results a:hover,
+  .results a:focus-visible,
+  .search-field:has(input:focus) + .results a[data-first] {
+    background: var(--cobalt-soft);
+    color: var(--accent);
+  }
+  .results a:focus-visible {
+    outline-offset: -2px;
+  }
+  .results p {
+    padding: 12px;
+    color: var(--slate);
+  }
+  .results small {
+    display: block;
+    color: var(--slate);
+  }
+  .search-keys {
+    display: flex;
+    gap: 18px;
+    padding: 10px 18px;
+    border-top: 1px solid var(--line);
+    color: var(--slate);
+    font-size: 12px;
+  }
+  .search-keys span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .search-keys kbd {
+    margin: 0;
+    min-width: 18px;
+    text-align: center;
+    font-size: 11px;
+    line-height: 17px;
+  }
+  .search-keys kbd:last-of-type {
+    margin-right: 3px;
+  }
+  @media (max-width: 640px) {
+    .search-field {
+      padding: 8px 10px;
+      gap: 8px;
+    }
+    .search-keys {
+      display: none;
+    }
+  }
+  :global(body:has(#search-docs[open])) {
+    overflow: hidden;
+  }
+  @media (max-width: 1100px) {
+    .docs-shell {
+      grid-template-columns: 192px minmax(0, 1fr);
+      max-width: 990px;
+    }
+    .article-toc {
+      display: none;
+    }
+    .mobile-toc {
+      display: block;
+      margin-top: 18px;
+      color: var(--slate);
+      font-size: 14px;
+    }
+    .mobile-toc summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 500;
+      list-style: none;
+      border-radius: 6px;
+    }
+    .mobile-toc summary::-webkit-details-marker {
+      display: none;
+    }
+    .mobile-toc summary::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      margin: 0 1px 2px;
+      border-right: 1.5px solid;
+      border-bottom: 1.5px solid;
+      transform: rotate(-45deg);
+      transition: transform 0.18s ease;
+    }
+    .mobile-toc[open] summary::before {
+      transform: rotate(45deg) translate(-1px, -1px);
+    }
+    .mobile-toc summary + a {
+      margin-top: 10px;
+    }
+    .mobile-toc a {
+      display: block;
+      padding: 6px 0 6px 15px;
+      border-left: 1px solid var(--line-strong);
+    }
+    .mobile-toc a:hover {
+      color: var(--accent);
+      border-left-color: var(--cobalt);
+    }
+  }
+  @media (max-width: 790px) {
+    .docs-shell {
+      display: block;
+      padding: 0 22px 52px;
+    }
+    .mobile-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 65px;
+      padding-inline: 22px;
+      margin: 0 -22px 28px;
+      z-index: 8;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+    }
+    .mobile-tools button {
+      gap: 8px;
+      padding-block: 12px;
+      color: var(--slate);
+      font-size: 13px;
+    }
+    #doc-nav {
+      display: none;
+    }
+    #doc-nav.open {
+      display: block;
+      position: fixed;
+      inset: 112px 0 auto;
+      max-height: calc(100dvh - 112px);
+      z-index: 10;
+      background: var(--paper);
+      padding: 0 22px 22px;
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 12px 30px #14182424;
+      transition:
+        opacity 0.18s ease,
+        translate 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @starting-style {
+      #doc-nav.open {
+        opacity: 0;
+        translate: 0 -6px;
+      }
+    }
+    /* Dim the article under the open drawer; tapping it closes the drawer. */
+    .docs-shell:has(#doc-nav.open)::after {
+      content: "";
+      position: fixed;
+      inset: 112px 0 0;
+      z-index: 9;
+      background: color-mix(in srgb, var(--ink) 18%, transparent);
+    }
+    :global(.dark) .docs-shell:has(#doc-nav.open)::after {
+      background: #05070cb0;
+    }
+    :global(body:has(#doc-nav.open)) {
+      overflow: hidden;
+    }
+    .mobile-tools button[aria-expanded="true"] {
+      color: var(--accent);
+    }
+    #doc-nav nav {
+      margin-top: 14px;
+    }
+    .search-box {
+      display: none;
+    }
+    h1 {
+      font-size: 32px;
+      margin-top: 16px;
+    }
+    h1 :global(svg) {
+      width: 30px;
+    }
+    article h2 {
+      font-size: 21px;
+    }
+    article p,
+    article .lead {
+      font-size: 15px;
+    }
+    article section {
+      scroll-margin-top: 132px;
+    }
+    article section + section {
+      margin-top: 36px;
+    }
+    article section:first-of-type {
+      padding-top: 24px;
+      margin-top: 22px;
+    }
+    .platform-index {
+      gap: 8px;
+    }
+    .platform-index a {
+      padding: 12px 9px;
+      gap: 7px;
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 365px) {
+    .platform-index {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

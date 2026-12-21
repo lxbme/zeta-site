@@ -23,9 +23,7 @@ export default function HeroBackdrop() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     let width = 0;
     let height = 0;
@@ -94,7 +92,7 @@ export default function HeroBackdrop() {
         }
       }
 
-      const t = prefersReduced ? 0 : time * 0.055;
+      const t = motion.matches ? 0 : time * 0.055;
       for (const line of lines) {
         const y =
           Math.round((line.yRatio * height) / spacing) * spacing + spacing / 2;
@@ -139,23 +137,30 @@ export default function HeroBackdrop() {
     };
 
     const tick = (time: number) => {
-      if (isVisible) drawFrame(time);
-      if (!prefersReduced) rafId = window.requestAnimationFrame(tick);
-    };
-
-    resize();
-    if (prefersReduced) {
-      drawFrame(0);
-    } else {
+      drawFrame(time);
       rafId = window.requestAnimationFrame(tick);
-    }
-
-    const onResize = () => {
-      resize();
-      if (prefersReduced) drawFrame(0);
     };
+
+    const updateMotion = () => {
+      window.cancelAnimationFrame(rafId);
+      if (!isVisible) return;
+      if (motion.matches) {
+        pointer.active = false;
+        drawFrame(0);
+      } else {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const sizeObs = new ResizeObserver(() => {
+      resize();
+      updateMotion();
+    });
+    sizeObs.observe(canvas);
+    motion.addEventListener("change", updateMotion);
 
     const onPointerMove = (e: MouseEvent) => {
+      if (!isVisible || motion.matches) return;
       const rect = canvas.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
@@ -174,7 +179,7 @@ export default function HeroBackdrop() {
 
     const themeObs = new MutationObserver(() => {
       isDark = document.documentElement.classList.contains("dark");
-      if (prefersReduced) drawFrame(0);
+      if (motion.matches) drawFrame(0);
     });
     themeObs.observe(document.documentElement, {
       attributes: true,
@@ -184,18 +189,19 @@ export default function HeroBackdrop() {
     const io = new IntersectionObserver(
       (entries) => {
         isVisible = entries[0]?.isIntersecting ?? true;
+        updateMotion();
       },
       { threshold: 0.05 }
     );
     io.observe(canvas);
 
-    window.addEventListener("resize", onResize);
     window.addEventListener("mousemove", onPointerMove, { passive: true });
     document.addEventListener("mouseleave", onPointerLeave);
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", onResize);
+      motion.removeEventListener("change", updateMotion);
+      sizeObs.disconnect();
       window.removeEventListener("mousemove", onPointerMove);
       document.removeEventListener("mouseleave", onPointerLeave);
       themeObs.disconnect();
@@ -213,7 +219,7 @@ export default function HeroBackdrop() {
       <canvas
         ref={canvasRef}
         className="h-full w-full"
-        style={{ display: "block" }}
+        style={{ maskImage: "radial-gradient(ellipse 390px 380px at 50% 185px, transparent 50%, black 100%)" }}
       />
       <div
         className="absolute inset-x-0 bottom-0 h-28"

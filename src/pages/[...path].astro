@@ -1,0 +1,47 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import DownloadPage from "../components/DownloadPage.astro";
+import Documentation from "../components/Documentation.astro";
+import { contentByLocale, type Locale } from "../i18n/content";
+import { getDocs } from "../i18n/docs";
+import { localPath } from "../i18n/routes";
+
+export function getStaticPaths() {
+  return (["en", "zh"] as const).flatMap((locale) => {
+    const paths = ["/download/", ...getDocs(locale).map((doc) => doc.path)];
+    return paths.map((path) => ({
+      params: { path: localPath(locale, path).slice(1, -1) },
+      props: { locale, path },
+    }));
+  });
+}
+
+interface Props {
+  locale: Locale;
+  path: string;
+}
+const { locale, path } = Astro.props;
+const content = contentByLocale[locale];
+const docs = getDocs(locale);
+const article = docs.find((doc) => doc.path === path);
+const title = article
+  ? article.path === "/docs/"
+    ? article.title
+    : article.title + (locale === "zh" ? " | Zeta 输入法文档" : " | Zeta Docs")
+  : locale === "zh"
+    ? "下载 Zeta 输入法 | Linux Wayland"
+    : "Download Zeta for Linux Wayland";
+const description =
+  article?.lead ??
+  (locale === "zh"
+    ? "下载 Zeta 核心输入法和可选的桌面控制中心，或通过终端安装稳定版与 Nightly。提供 SHA-256 校验和平台配置指南。"
+    : "Download the Zeta input method and optional control center for Linux x86_64. Get the stable or nightly installer, verify checksums and set up Wayland.");
+---
+
+<BaseLayout {locale} {title} {description} canonicalPath={localPath(locale, path)}>
+  <SiteHeader {content} {locale} {path} />
+  {article ? <Documentation {docs} {path} {locale} /> : <DownloadPage {locale} />}
+  <SiteFooter {content} {locale} {path} />
+</BaseLayout>

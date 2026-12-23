@@ -26,7 +26,7 @@ const archive = `${GITHUB_RELEASES}/download/${RELEASE_TAG}/`;
 const core = `zeta-${RELEASE_TAG}-linux-x86_64.tar.gz`;
 const gui = `zeta-gui-${RELEASE_TAG}-linux-x86_64.tar.gz`;
 // Only show verified archive sizes for a known release.
-const sizes = RELEASE_TAG === "v0.2.1" ? { core: "14.9 MB", gui: "5.1 MB" } : undefined;
+const sizes = RELEASE_TAG === "v0.2.2" ? { core: "16.1 MB", gui: "5.4 MB" } : undefined;
 const files = [
   { name: zh ? "核心输入法" : "Core input method", icon: Keyboard, file: core, size: sizes?.core },
   { name: zh ? "桌面控制中心" : "Control center", icon: PanelsTopLeft, file: gui, size: sizes?.gui },

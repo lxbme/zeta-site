@@ -323,7 +323,7 @@ export const contentByLocale: Record<Locale, SiteContent> = {
       heading: "Start in two minutes",
       copyLabel: "Copy",
       copiedLabel: "Copied",
-      releasesLinkLabel: "GitHub Releases",
+      releasesLinkLabel: "Latest release on GitHub",
       tabs: [
         {
           id: "quick",
@@ -669,7 +669,7 @@ zeta-cli doctor`,
       heading: "两分钟开始体验",
       copyLabel: "复制",
       copiedLabel: "已复制",
-      releasesLinkLabel: "GitHub Releases",
+      releasesLinkLabel: "GitHub 最新稳定版",
       tabs: [
         {
           id: "quick",

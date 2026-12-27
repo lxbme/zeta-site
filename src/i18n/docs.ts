@@ -247,8 +247,8 @@ export function getDocs(locale: Locale): Doc[] {
         "activate",
         t("Select Zeta", "启用 Zeta"),
         t(
-          "Open Control Center and finish the initial setup. In a text field, press Win + Space and select Zeta from the list of input methods.",
-          "打开控制中心，完成首次设置。把光标放进文本框，按 Win + 空格，在输入法列表中选择 Zeta。",
+          "Finish setup in Control Center. Click a text field, press Win + Space and select Zeta. Look for the white Z on a black background.",
+          "在控制中心完成首次设置。把光标放进文本框，按 Win + 空格，选择带有黑底白色 Z 图标的 Zeta。",
         ),
       ),
       section(

@@ -34,6 +34,11 @@ const files = [
         {RELEASE_TAG} {zh ? "发布说明" : "release notes"}
       </a>
     </div>
+    <p class="release-summary">
+      {zh
+        ? "控制中心和 Windows 安装程序换上了新的 Zeta 标志和字标。系统托盘里也能看到新图标。"
+        : "Control Center and Windows Setup now use the new Zeta logo and wordmark. Look for the same logo in the system tray."}
+    </p>
     <div class="platforms">
       <section id="windows">
         <h2>Windows x64</h2>
@@ -162,7 +167,9 @@ const files = [
     align-items: baseline;
     justify-content: space-between;
     flex-wrap: wrap;
-    margin-bottom: 55px;
+  }
+  .release-summary {
+    margin-block: 18px 36px;
   }
   h1 {
     font-size: clamp(42px, 5vw, 74px);
@@ -254,8 +261,8 @@ const files = [
     font-weight: 530;
   }
   @media (max-width: 740px) {
-    .title {
-      margin-bottom: 35px;
+    .release-summary {
+      margin-bottom: 24px;
     }
     .platforms {
       grid-template-columns: 1fr;

@@ -247,8 +247,14 @@ export function getDocs(locale: Locale): Doc[] {
         "activate",
         t("Select Zeta", "启用 Zeta"),
         t(
-          "Finish setup in Control Center. Click a text field, press Win + Space and select Zeta. Look for the white Z on a black background.",
-          "在控制中心完成首次设置。把光标放进文本框，按 Win + 空格，选择带有黑底白色 Z 图标的 Zeta。",
+          "Finish setup in Control Center. Click a text field, press Win + Space and select Zeta. The new icon is a white Z on a black background.",
+          "在控制中心完成首次设置。把光标放进文本框，按 Win + 空格，选择 Zeta。新图标是黑底白色 Z。",
+        ),
+        note(
+          t(
+            "If Windows still shows the old icon after an upgrade, you can use Zeta right away. To refresh the icon, save your work, sign out of Windows and sign back in.",
+            "升级后如果仍显示旧图标，选择 Zeta 就能正常输入。要刷新图标，请先保存工作，注销 Windows 后重新登录。",
+          ),
         ),
       ),
       section(

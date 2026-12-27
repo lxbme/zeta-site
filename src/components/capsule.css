@@ -1,0 +1,132 @@
+.studio {
+  max-width: 960px;
+  margin: 28px auto 0;
+}
+.studio-tabs,
+.preset-row,
+.studio-action {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 24px;
+  flex-wrap: wrap;
+}
+.studio button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-weight: 510;
+  min-height: 43px;
+}
+.studio-tabs {
+  margin-bottom: 22px;
+  font-size: 15px;
+  color: var(--slate);
+}
+.studio-tabs button span + span {
+  display: none;
+}
+.studio-tabs button[aria-selected="true"] {
+  color: var(--ink);
+  box-shadow: 0 2px var(--accent);
+}
+.preview-surface {
+  background: var(--surface-raised);
+  border-radius: 16px;
+  padding: 45px 12px 23px;
+  text-align: center;
+  border: 1px solid var(--line);
+}
+.preview-surface p {
+  font-size: clamp(27px, 3vw, 42px);
+  font-weight: 500;
+  line-height: 1.4;
+}
+.preview-surface p span {
+  padding-right: 4px;
+  border-right: 2px solid var(--accent);
+}
+.sample-panel {
+  display: grid;
+  place-items: center;
+  margin: 6px auto 16px;
+  height: 94px;
+  animation: insert 0.26s both;
+}
+.sample-panel .native-options {
+  max-width: 540px;
+}
+.sample-panel > img {
+  height: auto;
+  max-height: 82px;
+  width: auto;
+}
+.studio-action {
+  font-size: 14px;
+  color: var(--slate);
+  min-height: 44px;
+}
+.studio-action .keycap {
+  font-size: 13px;
+}
+.preset-row {
+  margin: 24px auto 0;
+  font-size: 15px;
+}
+.preset-row i {
+  display: block;
+  width: 36px;
+  height: 22px;
+  border-radius: 6px;
+  padding: 3px;
+  border: 1px solid #82848970;
+}
+.preset-row span {
+  background: #5085fb;
+  width: 45%;
+  height: 100%;
+  display: block;
+  border-radius: 3px;
+}
+.preset-row button[aria-pressed="true"] i {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
+}
+.studio button:enabled:hover {
+  color: var(--link);
+}
+@media (max-width: 650px) {
+  .studio-tabs,
+  .preset-row {
+    gap: 0 16px;
+    font-size: 14px;
+  }
+  .preview-surface {
+    padding-block: 32px 18px;
+  }
+  .sample-panel {
+    height: 72px;
+  }
+  .sample-panel > img {
+    max-height: 65px;
+  }
+  .studio-tabs {
+    margin-bottom: 16px;
+  }
+}
+@media (max-width: 540px) {
+  .studio-tabs {
+    justify-content: space-evenly;
+    gap: 0 6px;
+  }
+  .studio-tabs button span:first-child {
+    display: none;
+  }
+  .studio-tabs button span + span {
+    display: inline;
+  }
+  .studio-tabs button {
+    min-width: 40px;
+  }
+}

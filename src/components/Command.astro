@@ -36,6 +36,7 @@ const { code, zh } = Astro.props;
         button.classList.add("copied");
         label.textContent = zh ? "已复制" : "Copied";
       } catch {
+        button.classList.remove("copied");
         const selection = window.getSelection();
         selection?.selectAllChildren(code);
         label.textContent = zh ? "请手动复制" : "Copy manually";

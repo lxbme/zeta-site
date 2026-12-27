@@ -1,4 +1,4 @@
-import { contentByLocale, GITHUB_REPO, RELEASE_TAG, type Locale } from "./content";
+import { core, gui, quick, setup, GITHUB_REPO, RELEASE_TAG, type Locale } from "./content";
 import { platformNames, type Platform } from "./routes";
 
 type Block = string | { cmd: string } | { note: string } | { label: string; link: string };
@@ -29,9 +29,6 @@ const dictionaries = "zeta-cli init --fetch-dict\nsystemctl --user restart zeta-
 
 export function getDocs(locale: Locale): Doc[] {
   const t = (en: string, zh: string) => (locale === "zh" ? zh : en);
-  const quick = contentByLocale[locale].install.tabs.find((tab) => tab.id === "quick")!.code;
-  const core = `zeta-${RELEASE_TAG}-linux-x86_64`;
-  const gui = `zeta-gui-${RELEASE_TAG}-linux-x86_64`;
   const troubleshooting = link(t("Troubleshooting", "常见问题排查"), "/docs/troubleshooting/");
   const platformLinks = link(t("Choose your platform", "选择平台指南"), "/docs/#platforms");
   const tryTyping = t(
@@ -59,33 +56,37 @@ export function getDocs(locale: Locale): Doc[] {
     label: t("Overview", "文档概览"),
     title: t("Zeta docs", "Zeta 文档"),
     lead: t(
-      "Get Chinese and English working side by side on Linux Wayland. Start with the installer, then check your desktop session.",
-      "在 Linux Wayland 上连续输入代码和中文。从安装输入法开始，再根据桌面环境配置窗口识别。",
+      "Install Zeta on Windows x64 or Linux Wayland and try your first line of mixed Chinese and English.",
+      "在 Windows x64 或 Linux Wayland 上安装 Zeta，试着在同一句话里输入中文和英文。",
     ),
     sections: [
       section(
         "start",
         t("Choose an installation method", "选择安装方式"),
         t(
-          "For most x86_64 systems, the installer handles packages, dictionaries and startup. Choose manual installation to inspect the files first, or use makepkg on Arch Linux.",
-          "在 x86_64 系统上，一键脚本可以完成安装、下载词库并启动服务。需要先检查文件时可手动安装，Arch Linux 用户也可用 makepkg 管理软件包。",
+          "On Windows, use the offline installer. On Linux, the install script downloads dictionaries and starts the user services. You can also install from archives or build Arch packages.",
+          "Windows 用户可直接运行离线安装包。Linux 用户可用脚本下载词库并启动服务，也可以手动解压安装，在 Arch Linux 上还可以自行打包。",
         ),
-        link(t("Quick install", "一键安装"), "/docs/installation/"),
-        link(t("Install from an archive", "手动安装预编译包"), "/docs/manual-install/"),
+        link(t("Install on Windows", "安装 Windows 版"), "/guides/windows/"),
+        link(t("Install on Linux", "安装 Linux 版"), "/docs/installation/"),
+        link(t("Install from a Linux archive", "手动安装 Linux 预编译包"), "/docs/manual-install/"),
         link(t("Build Arch packages", "构建 Arch Linux 软件包"), "/guides/arch-linux/"),
       ),
       section(
         "platforms",
         t("Platform guides", "平台配置指南"),
         t(
-          "Pick your compositor to check how Zeta detects the active window.",
-          "根据合成器检查会话变量和活动窗口识别。",
+          "Select Zeta in Windows or check window detection for your Wayland compositor.",
+          "了解如何在 Windows 中启用 Zeta，或在 Wayland 桌面下检查窗口识别。",
         ),
       ),
       section(
         "typing",
         t("Try bilingual typing", "试试中英混输"),
-        tryTyping,
+        t(
+          "In a blank chat draft, type `xiufule zhege bug` and press Space. You should see `修复了这个 bug`. Press Alt + Backspace to undo.",
+          "在空白聊天框输入 `xiufule zhege bug`，按空格后应看到「修复了这个 bug」。按 Alt + Backspace 可以撤回转换。",
+        ),
         t(
           "Press Tab after typing pinyin to see local candidates. Choose with 1–9 or press Esc to cancel.",
           "输入拼音后按 Tab 打开本地候选栏，按数字键 1–9 选词，按 Esc 取消。",
@@ -96,8 +97,8 @@ export function getDocs(locale: Locale): Doc[] {
   };
   const install: Doc = {
     path: "/docs/installation/",
-    label: t("Installation", "安装指南"),
-    title: t("Install Zeta", "安装 Zeta"),
+    label: t("Install on Linux", "Linux 安装"),
+    title: t("Install Zeta on Linux", "在 Linux 上安装 Zeta"),
     lead: t(
       "Install the latest stable release on Linux Wayland. The installer sets up the input method, Chinese dictionaries and user services.",
       "在 Linux Wayland 上安装最新稳定版。安装脚本会配置输入法、下载中文词库，并启动用户服务。",
@@ -161,8 +162,8 @@ export function getDocs(locale: Locale): Doc[] {
   };
   const manual: Doc = {
     path: "/docs/manual-install/",
-    label: t("Manual install", "手动安装"),
-    title: t("Install from an archive", "手动安装预编译包"),
+    label: t("Linux archives", "Linux 压缩包"),
+    title: t("Install from a Linux archive", "手动安装 Linux 预编译包"),
     lead: t(
       "Download the Linux x86_64 archives for " +
         RELEASE_TAG +
@@ -219,6 +220,45 @@ export function getDocs(locale: Locale): Doc[] {
           "从解压后的核心包运行卸载脚本，个人数据和配置会保留。",
         ),
         cmd(`./${core}/uninstall.sh`),
+      ),
+    ],
+  };
+  const windows: Doc = {
+    path: "/guides/windows/",
+    platform: "windows",
+    label: platformNames.windows,
+    title: t("Install Zeta on Windows", "在 Windows 上安装 Zeta"),
+    lead: t(
+      "The x64 offline installer includes the Windows input method, the Rime Ice dictionary and Control Center. It runs without a separate Visual C++ runtime installation.",
+      "x64 离线安装包包含 Windows 原生输入法、雾凇拼音和控制中心，无需另装 Visual C++ 运行库。",
+    ),
+    steps: true,
+    sections: [
+      section(
+        "install",
+        t("Run the installer", "运行安装包"),
+        t(
+          `Download and open \`${setup}\`. Choose 立即安装 (Install now) for a first installation or 重新安装 (Reinstall) to update an existing copy.`,
+          `下载并运行 \`${setup}\`。首次安装时点击「立即安装」，从旧版升级时点击「重新安装」。`,
+        ),
+        link(t("Get the Windows installer", "下载 Windows 安装包"), "/download/#windows"),
+      ),
+      section(
+        "activate",
+        t("Select Zeta", "启用 Zeta"),
+        t(
+          "Open Control Center and finish the initial setup. In a text field, press Win + Space and select Zeta from the list of input methods.",
+          "打开控制中心，完成首次设置。把光标放进文本框，按 Win + 空格，在输入法列表中选择 Zeta。",
+        ),
+      ),
+      section(
+        "verify",
+        t("Test pinyin", "测试拼音输入"),
+        t(
+          "Type `nihao` in a blank chat draft and press Space. Check that you see 你好. You can clear the draft without sending it.",
+          "在空白聊天框里输入 `nihao`，按空格后应看到「你好」。确认后清空草稿即可。",
+        ),
+        troubleshooting,
       ),
     ],
   };
@@ -281,13 +321,22 @@ export function getDocs(locale: Locale): Doc[] {
     label: t("Troubleshooting", "常见问题"),
     title: t("Troubleshooting", "常见问题排查"),
     lead: t(
-      "Check the daemon, the Wayland frontend and your dictionaries separately to find out where input stops.",
-      "分别检查守护进程、Wayland 前端和词库，定位输入异常的原因。",
+      "Start with the Windows installer if setup fails. For Linux, check the services, the Wayland session and your dictionaries.",
+      "Windows 安装失败时，先检查安装包版本。Linux 用户可以依次检查用户服务、Wayland 会话和词库。",
     ),
     sections: [
       section(
+        "windows",
+        t("Windows reports a missing DLL", "Windows 提示缺少 DLL"),
+        t(
+          "If v0.3.0 reports that `VCRUNTIME140.dll` is missing, download the updated installer and choose 重新安装 (Reinstall).",
+          "如果 v0.3.0 提示缺少 `VCRUNTIME140.dll`，请下载新版安装包，运行后点击「重新安装」。",
+        ),
+        link(t("Windows installation guide", "Windows 安装指南"), "/guides/windows/"),
+      ),
+      section(
         "path",
-        t("Command not found", "找不到 zeta-cli"),
+        t("Linux can’t find zeta-cli", "Linux 找不到 zeta-cli"),
         t(
           "For the default script or archive installation, add the binary directory to PATH. In Bash or Zsh, try the following and then save the export in your shell profile.",
           "如果使用脚本或压缩包默认安装，请先在 Bash 或 Zsh 中补上程序目录。确认有效后，将 export 行保存到 shell 配置文件。",
@@ -296,7 +345,7 @@ export function getDocs(locale: Locale): Doc[] {
       ),
       section(
         "service",
-        t("The input method is inactive", "输入法没有启动"),
+        t("Wayland services are inactive", "Wayland 服务没有启动"),
         t(
           "Exit any competing input method and disable its autostart. From a terminal in your desktop session, check both units and read the latest log entries.",
           "退出其他输入法并关闭其自启动，在桌面会话的终端中检查两项服务并读取最近的日志。",
@@ -312,7 +361,7 @@ export function getDocs(locale: Locale): Doc[] {
       ),
       section(
         "pinyin",
-        t("Pinyin stays in English", "拼音没有转换"),
+        t("Pinyin stays in English on Linux", "Linux 下拼音没有转换"),
         tryTyping,
         t(
           "If it still fails, check whether the application uses native Wayland. For a failed dictionary download, reconnect and retry.",
@@ -322,7 +371,7 @@ export function getDocs(locale: Locale): Doc[] {
       ),
       section(
         "gui",
-        t("The control center is missing", "找不到控制中心"),
+        t("Control Center is missing on Linux", "Linux 下找不到控制中心"),
         t(
           "The installer skips the GUI when WebKitGTK 4.1 or GTK 3 is missing. Install those dependencies, then run the installer with the GUI flag or install the separate GUI archive.",
           "缺少 WebKitGTK 4.1 或 GTK 3 时，安装脚本会跳过图形界面。补齐依赖后，可用以下命令明确要求安装控制中心，或单独安装 GUI 包。",
@@ -445,5 +494,5 @@ export function getDocs(locale: Locale): Doc[] {
       ],
     };
   });
-  return [overview, install, manual, trouble, ...compositorDocs, arch];
+  return [overview, install, manual, trouble, windows, ...compositorDocs, arch];
 }

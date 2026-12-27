@@ -31,13 +31,13 @@ const title = article
     ? article.title
     : article.title + (locale === "zh" ? " | Zeta 输入法文档" : " | Zeta Docs")
   : locale === "zh"
-    ? "下载 Zeta 输入法 | Linux Wayland"
-    : "Download Zeta for Linux Wayland";
+    ? "下载 Zeta 输入法 | Windows 和 Linux"
+    : "Download Zeta for Windows and Linux";
 const description =
   article?.lead ??
   (locale === "zh"
-    ? "下载 Zeta 核心输入法和可选的桌面控制中心，或通过终端安装稳定版与 Nightly。提供 SHA-256 校验和平台配置指南。"
-    : "Download the Zeta input method and optional control center for Linux x86_64. Get the stable or nightly installer, verify checksums and set up Wayland.");
+    ? "下载 Windows x64 离线安装包或 Linux Wayland 版 Zeta 输入法和控制中心，查看安装步骤和校验文件。"
+    : "Download the Windows x64 offline installer or the Linux Wayland packages for Zeta. Includes setup guides and checksums.");
 ---
 
 <BaseLayout {locale} {title} {description} canonicalPath={localPath(locale, path)}>

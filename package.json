@@ -1,12 +1,13 @@
 {
   "name": "zeta-site",
   "type": "module",
-  "version": "0.2.1",
+  "version": "0.3.1",
   "private": true,
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
+    "refresh-previews": "node scripts/previews/refresh.mjs",
     "astro": "astro"
   },
   "dependencies": {
@@ -14,7 +15,7 @@
     "@astrojs/react": "^4.2.1",
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource/ibm-plex-mono": "^5.2.5",
-    "@fontsource/ibm-plex-sans": "^5.2.5",
+    "@fontsource/zen-dots": "^6.0.0",
     "@tailwindcss/vite": "^4.1.7",
     "astro": "^5.7.10",
     "lucide-react": "^0.511.0",

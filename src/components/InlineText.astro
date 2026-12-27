@@ -1,0 +1,49 @@
+---
+interface Props {
+  text: string | string[];
+  zh: boolean;
+  phrases?: boolean;
+}
+const { text, zh, phrases = false } = Astro.props;
+
+// Use explicit phrase boundaries when provided. Otherwise, group short introductions by clause.
+const runs = Array.isArray(text) ? text : zh && phrases ? text.split(/(?<=[，。])/u) : [text];
+
+// Keep shortcuts, names and labels intact. Bind the last few characters to avoid a one-word line.
+const shortcut = /(?:(?:Ctrl|Alt|Win) \+ )+(?:空格|Enter|Backspace)/;
+const software =
+  /Windows x64|Linux (?:Wayland|x86_64)|Arch Linux|Visual C\+\+|(?:WebKitGTK|GTK) \d+(?:\.\d+)?/;
+const label = /「[^」]{1,12}」|PIN 码|控制中心|输入法(?:前端)?|按空格|(?:安装|配置) Zeta/;
+const ending = /(?:\p{Script=Han}{3,5}|[A-Za-z]+ \p{Script=Han}{1,2})。$/u;
+const terms = new RegExp(
+  `(${[shortcut, software, label, ending].map((pattern) => pattern.source).join("|")})`,
+  "u",
+);
+---
+
+{zh
+  ? runs.map((run) => (
+      <span class:list={{ phrase: phrases }}>
+        {run.split(terms).map((part, i) => (i % 2 ? <span class="term">{part}</span> : part))}
+      </span>
+    ))
+  : text}
+
+<style>
+  .phrase {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: top;
+    text-wrap: balance;
+  }
+  /* Let prose in narrow columns use the full line instead of stacking short clauses. */
+  @container (width < 24em) {
+    .phrase {
+      display: inline;
+      vertical-align: baseline;
+    }
+  }
+  .term {
+    white-space: nowrap;
+  }
+</style>

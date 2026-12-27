@@ -1,0 +1,234 @@
+---
+import { RELEASE_TAG, type Locale, type SiteContent } from "../i18n/content";
+import { tag as previewTag } from "../previews.json";
+import InlineText from "./InlineText.astro";
+import { Maximize2, X } from "lucide-react";
+
+interface Props {
+  locale: Locale;
+  content: SiteContent;
+}
+const { locale, content } = Astro.props;
+if (previewTag !== RELEASE_TAG) {
+  console.warn(
+    `Zeta previews show ${previewTag}. Run pnpm refresh-previews to capture ${RELEASE_TAG}.`,
+  );
+}
+const zh = locale === "zh";
+const { heading, items } = content.center;
+const zoom = zh ? "放大控制中心截图" : "Enlarge Control Center screenshot";
+---
+
+<section id="center" class="wrap">
+  <div class="copy">
+    <h2 class="heading">{heading}</h2>
+    <p class="lede">
+      <InlineText
+        {zh}
+        phrases
+        text={
+          zh
+            ? "Windows 安装包自带控制中心。Linux 用户可以单独安装，也可以只用命令行。"
+            : "Control Center comes with the Windows installer. On Linux, you can install it separately or use the command line."
+        }
+      />
+    </p>
+    <div class="choices" role="group" aria-label={heading}>
+      {items.map(({ label, id }, i) => (
+        <button type="button" aria-pressed={i === 0} data-view={id} aria-controls="center-view">
+          {label}
+        </button>
+      ))}
+    </div>
+  </div>
+  <figure id="center-view">
+    <button type="button" class="expand" aria-label={zoom} aria-haspopup="dialog">
+      {["light", "dark"].map((mode) => (
+        <img
+          class={mode}
+          loading="lazy"
+          src={`/previews/general-${mode}.webp`}
+          alt={items[0].label}
+          width="1590"
+          height="1080"
+        />
+      ))}
+      <span>
+        <Maximize2 size={18} aria-hidden="true" />
+      </span>
+    </button>
+    <figcaption aria-live="polite">
+      {items.map(({ detail }, i) => (
+        <p hidden={i !== 0}>{detail}</p>
+      ))}
+    </figcaption>
+  </figure>
+  <dialog aria-label={zoom}>
+    <form method="dialog">
+      <button type="submit" autofocus aria-label={zh ? "关闭" : "Close"}>
+        <X size={20} />
+      </button>
+    </form>
+    <div class="enlarged">
+      <img alt="" width="1590" height="1080" />
+    </div>
+  </dialog>
+</section>
+<script>
+  const section = document.getElementById("center")!;
+  const panel = section.querySelector("figure")!;
+  const views = section.querySelectorAll<HTMLButtonElement>("[data-view]");
+  const images = panel.querySelectorAll("img");
+  const descriptions = panel.querySelectorAll("p");
+  const dialog = section.querySelector("dialog")!;
+  const full = dialog.querySelector("img")!;
+  views.forEach((button, i) => {
+    button.addEventListener("click", () => {
+      views.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+      descriptions.forEach((p, j) => (p.hidden = i !== j));
+      images.forEach((img) => {
+        img.alt = button.textContent!;
+        img.src = `/previews/${button.dataset.view}-${img.className}.webp`;
+      });
+    });
+  });
+  panel.querySelector("button")!.addEventListener("click", () => {
+    const source = panel.querySelector<HTMLImageElement>(
+      document.documentElement.classList.contains("dark") ? ".dark" : ".light",
+    )!;
+    full.src = source.src;
+    full.alt = source.alt;
+    dialog.showModal();
+    dialog.querySelector(".enlarged")!.scrollTo(0, 0);
+  });
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+</script>
+<style>
+  #center {
+    display: grid;
+    gap: 6%;
+    grid-template-columns: 30% minmax(0, 1fr);
+    align-items: center;
+  }
+  .choices {
+    margin-top: 30px;
+  }
+  .choices button {
+    display: block;
+    min-height: 46px;
+    font-size: 17px;
+    font-weight: 520;
+    color: var(--slate);
+    padding-left: 16px;
+    border-left: 2px solid var(--line-strong);
+  }
+  .choices button[aria-pressed="true"] {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+  .choices button:hover {
+    color: var(--link);
+  }
+  .expand {
+    width: 100%;
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 18px 56px -20px #0a253538;
+    cursor: zoom-in;
+  }
+  .expand span,
+  form button {
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+  }
+  .expand span {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+  }
+  :global(html.dark) img.light,
+  :global(html:not(.dark)) img.dark {
+    display: none;
+  }
+  figcaption {
+    margin-top: 16px;
+    font-size: 15px;
+    color: var(--slate);
+    min-height: 3.2em;
+  }
+  figcaption p:lang(zh-CN) {
+    text-wrap: balance;
+    line-height: 1.7;
+  }
+  dialog {
+    margin: auto;
+    border: 0;
+    border-radius: 14px;
+    max-width: 95vw;
+    width: min(1190px, 122dvh);
+    background: transparent;
+  }
+  dialog::backdrop {
+    background: #071523cd;
+  }
+  :global(body:has(#center dialog[open])) {
+    overflow: hidden;
+  }
+  form {
+    display: flex;
+    justify-content: end;
+    margin: 6px 6px 14px;
+  }
+  .enlarged {
+    border-radius: 10px;
+    overflow: auto;
+    max-height: 80dvh;
+  }
+  .enlarged img {
+    width: max(820px, 100%);
+    max-width: none;
+  }
+  @media (max-width: 900px) {
+    #center {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+    .choices {
+      display: flex;
+      gap: 0 20px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .choices button {
+      font-size: 15px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 0;
+    }
+  }
+  @media (max-width: 460px) {
+    .choices:lang(zh-CN) {
+      justify-content: space-between;
+      column-gap: 8px;
+    }
+    .choices:lang(zh-CN) button {
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 359px) {
+    .choices:lang(zh-CN) {
+      display: grid;
+      grid-template-columns: repeat(3, max-content);
+    }
+  }
+</style>

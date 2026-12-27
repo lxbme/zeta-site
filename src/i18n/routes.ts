@@ -1,9 +1,10 @@
 import type { Locale } from "./content";
 
-export const platforms = ["hyprland", "sway", "niri", "arch-linux"] as const;
+export const platforms = ["windows", "hyprland", "sway", "niri", "arch-linux"] as const;
 export type Platform = (typeof platforms)[number];
 
 export const platformNames: Record<Platform, string> = {
+  windows: "Windows x64",
   hyprland: "Hyprland",
   sway: "Sway",
   niri: "Niri",

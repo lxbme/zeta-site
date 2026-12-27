@@ -1,0 +1,167 @@
+---
+import { contentByLocale, releaseURL, setup, type Locale } from "../i18n/content";
+import { localPath } from "../i18n/routes";
+import { Download } from "lucide-react";
+import Command from "./Command.astro";
+import InlineText from "./InlineText.astro";
+interface Props {
+  locale: Locale;
+  compact?: boolean;
+}
+const { locale, compact = false } = Astro.props;
+const zh = locale === "zh";
+const home = localPath(locale);
+const tabs = contentByLocale[locale].install.tabs.filter(
+  (tab) => !compact || ["quick", "nightly"].includes(tab.id),
+);
+const options = [
+  ...(!compact
+    ? [
+        {
+          id: "windows",
+          label: "Windows",
+          summary: zh
+            ? "x64 离线安装包包含雾凇拼音和控制中心。安装完成后，按 Win + 空格切换到 Zeta。"
+            : "The x64 offline installer includes Rime Ice and Control Center. After setup, press Win + Space to select Zeta.",
+        },
+      ]
+    : []),
+  ...tabs.map((tab) => ({
+    ...tab,
+    label: tab.id === "quick" && compact ? (zh ? "稳定版" : "Stable") : tab.label,
+  })),
+];
+const guides: Record<string, [string, string]> = {
+  windows: [zh ? "Windows 安装指南" : "Windows guide", home + "guides/windows/"],
+  quick: [zh ? "查看脚本" : "View script", "/install.sh"],
+  nightly: [zh ? "查看脚本" : "View script", "/install-nightly.sh"],
+  tarball: [zh ? "下载压缩包" : "Download archives", home + "download/#packages"],
+  arch: [zh ? "Arch 安装指南" : "Arch guide", home + "guides/arch-linux/"],
+};
+---
+
+<div data-installer>
+  <div role="group" aria-label={zh ? "安装方式" : "Installation method"}>
+    {options.map(({ label, id }, i) => (
+      <button type="button" aria-pressed={i === 0} aria-controls={id}>
+        {label}
+      </button>
+    ))}
+  </div>
+  {options.map((option, i) => (
+    <div class="method" id={option.id} hidden={i !== 0}>
+      <p>
+        <InlineText {zh} text={option.summary} />
+      </p>
+      {"code" in option ? (
+        <Command code={option.code} {zh} />
+      ) : (
+        <a class="ts-button" href={releaseURL + setup}>
+          <Download size={18} />
+          {zh ? "下载 Windows 版" : "Download for Windows"}
+        </a>
+      )}
+      <div class="links">
+        {guides[option.id] && (
+          <a class="text-link" href={guides[option.id][1]}>
+            {guides[option.id][0]}
+          </a>
+        )}
+        {["quick", "nightly"].includes(option.id) && (
+          <a class="text-link" href={home + "docs/installation/"}>
+            {zh ? "Linux 安装指南" : "Linux guide"}
+          </a>
+        )}
+      </div>
+    </div>
+  ))}
+</div>
+<script>
+  function isDesktopLinux() {
+    const { userAgentData, userAgent } = navigator as Navigator & {
+      userAgentData?: { platform: string; mobile: boolean };
+    };
+    if (userAgentData?.mobile || /Android|CrOS/i.test(userAgent)) return false;
+    return /\bLinux\b/i.test(userAgentData?.platform || userAgent);
+  }
+
+  for (const installer of document.querySelectorAll("[data-installer]")) {
+    const group = installer.querySelector('[role="group"]')!;
+    const windows = group.querySelector('[aria-controls="windows"]');
+    // Keep the tab order in the DOM consistent with the visual order.
+    if (windows && isDesktopLinux()) group.append(windows);
+    const options = [...group.querySelectorAll<HTMLButtonElement>("button")];
+
+    function select(button: HTMLButtonElement) {
+      for (const option of options) {
+        const active = option === button;
+        option.setAttribute("aria-pressed", String(active));
+        document.getElementById(option.getAttribute("aria-controls")!)!.hidden = !active;
+      }
+    }
+    function linkedOption() {
+      return options.find(
+        (option) => option.getAttribute("aria-controls") === location.hash.slice(1),
+      );
+    }
+    options.forEach((button) => button.addEventListener("click", () => select(button)));
+    select(linkedOption() ?? options[0]);
+    window.addEventListener("hashchange", () => {
+      const target = linkedOption();
+      if (target) select(target);
+    });
+  }
+</script>
+<style>
+  [role="group"],
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    align-items: center;
+  }
+  [role="group"] {
+    border-bottom: 1px solid var(--line);
+  }
+  button {
+    font-size: 16px;
+    min-height: 48px;
+    color: var(--slate);
+    font-weight: 510;
+  }
+  button[aria-pressed="true"] {
+    color: var(--ink);
+    box-shadow: 0 2px var(--accent);
+  }
+  button:hover {
+    color: var(--link);
+  }
+  .method p {
+    margin-block: 24px;
+    color: var(--slate);
+    line-height: 1.75;
+  }
+  .method p:lang(zh-CN) {
+    text-wrap: balance;
+  }
+  .links {
+    font-size: 15px;
+    margin-top: 18px;
+  }
+  @media (max-width: 540px) {
+    [role="group"] {
+      gap: 0 18px;
+    }
+    button {
+      font-size: 15px;
+    }
+  }
+  @media (max-width: 580px) {
+    [role="group"]:lang(zh-CN):has([aria-controls="windows"]) {
+      display: grid;
+      grid-template-columns: repeat(3, max-content);
+      justify-items: start;
+      column-gap: 8vw;
+    }
+  }
+</style>

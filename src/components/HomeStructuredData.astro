@@ -1,13 +1,14 @@
 ---
 import { version } from "../../package.json";
-import { GITHUB_LICENSE, GITHUB_RELEASES, GITHUB_REPO, RELEASE_TAG } from "../i18n/content";
+import { GITHUB_LICENSE, GITHUB_REPO } from "../i18n/content";
 
 interface Props {
   canonicalUrl: string;
   description: string;
+  ogImage: string;
 }
 
-const { canonicalUrl, description } = Astro.props;
+const { canonicalUrl, description, ogImage } = Astro.props;
 const root = new URL("/", Astro.site).href;
 const appId = `${root}#software`;
 const data = {
@@ -28,13 +29,13 @@ const data = {
       description,
       url: canonicalUrl,
       applicationCategory: "UtilitiesApplication",
-      operatingSystem: "Linux",
-      softwareRequirements: "Wayland",
+      operatingSystem: ["Linux Wayland", "Windows x64"],
+      image: ogImage,
       softwareVersion: version,
       license: GITHUB_LICENSE,
       sameAs: GITHUB_REPO,
       installUrl: `${canonicalUrl}#install`,
-      downloadUrl: `${GITHUB_RELEASES}/download/${RELEASE_TAG}/zeta-${RELEASE_TAG}-linux-x86_64.tar.gz`,
+      downloadUrl: new URL("download/", canonicalUrl).href,
       offers: { "@type": "Offer", price: 0 },
     },
   ],

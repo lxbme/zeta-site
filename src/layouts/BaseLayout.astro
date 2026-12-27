@@ -17,32 +17,50 @@ const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
 const path = locale === "zh" ? canonicalPath.slice(3) : canonicalPath;
 const enUrl = new URL(path, siteOrigin).href;
 const zhUrl = new URL(localPath("zh", path), siteOrigin).href;
-const ogImage = new URL("/og-cover.png", siteOrigin).toString();
+const ogImage = new URL(locale === "zh" ? "/og-cover-zh.png" : "/og-cover.png", siteOrigin).href;
 const langAttr = locale === "zh" ? "zh-CN" : "en";
 const isHomepage = path === "/";
+const darkColor = isHomepage ? "#052878" : "#08090b";
+const lightColor = isHomepage ? "#f0f7ff" : "#ffffff";
 ---
 
 <!doctype html>
-<html lang={langAttr}>
+<html lang={langAttr} class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    {path === "/404" ? <meta name="robots" content="noindex" /> : (
+    {path === "/404" ? (
+      <meta name="robots" content="noindex" />
+    ) : (
       <>
         <link rel="canonical" href={canonicalUrl} />
         <link rel="alternate" hreflang="en" href={enUrl} />
         <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
         <link rel="alternate" hreflang="x-default" href={enUrl} />
-        {isHomepage && <HomeStructuredData {canonicalUrl} {description} />}
+        {isHomepage && <HomeStructuredData {canonicalUrl} {description} {ogImage} />}
       </>
     )}
 
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <meta name="theme-color" content="#fcfdfe" />
+    <link
+      rel="preload"
+      href="/fonts/instrument-sans.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/fonts/font.css" />
+    <link rel="icon" type="image/png" sizes="256x256" href="/favicon.png" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      sizes="any"
+      media="(prefers-color-scheme: dark)"
+      href="/favicon.svg"
+    />
+    <meta name="theme-color" content={darkColor} data-dark={darkColor} data-light={lightColor} />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Zeta" />
@@ -50,26 +68,30 @@ const isHomepage = path === "/";
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <!-- Daylight porcelain is the signature default; dark mode activates on explicit user toggle -->
     <script is:inline>
       (() => {
         try {
-          if (localStorage.getItem("zeta-site-theme") === "dark") {
-            document.documentElement.classList.add("dark");
-            document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#10131c");
+          if (localStorage.getItem("zeta-site-theme") === "light") {
+            document.documentElement.classList.remove("dark");
+            const color = document.querySelector('meta[name="theme-color"]');
+            color.content = color.dataset.light;
           }
         } catch {}
       })();
     </script>
   </head>
   <body>
-    <a class="skip-link" href="#main">{locale === "zh" ? "跳到正文" : "Skip to content"}</a>
+    <a class="skip-link" href="#main">
+      {locale === "zh" ? "跳到正文" : "Skip to content"}
+    </a>
     <slot />
   </body>
 </html>

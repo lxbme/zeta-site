@@ -5,201 +5,87 @@ import ZetaMark from "../components/ZetaMark.astro";
 
 <BaseLayout
   title="Page not found — Zeta"
-  description="The page you requested could not be found on zetatype.com."
+  description="Find the Zeta homepage, downloads and documentation."
   locale="en"
   canonicalPath="/404"
 >
-  <main id="main" class="not-found">
+  <main id="main" class="wrap">
     <a href="/" class="brand">
-      <ZetaMark size={26} />
-      <span>Zeta</span>
+      <ZetaMark />
+      Zeta
     </a>
-
-    <div class="body">
-      <p class="keys">
-        <kbd>4</kbd><kbd>0</kbd><kbd>4</kbd>
-      </p>
-
-      <div class="copy">
-        <section lang="en" data-locale="en">
-          <h1>Page not found</h1>
-          <p>This address doesn't exist on zetatype.com. The link may be outdated, or the page has moved.</p>
-        </section>
-        <section lang="zh-CN" data-locale="zh">
-          <h2>找不到这个页面</h2>
-          <p>zetatype.com 上没有这个地址。链接可能已过期，或页面已移动。</p>
-        </section>
-      </div>
-
-      <div class="actions">
-        <a href="/" class="primary" data-locale="en">English homepage</a>
-        <a href="/zh/" lang="zh-CN" data-locale="zh">简体中文首页</a>
-      </div>
-
-      <nav aria-label="Popular pages">
-        <a href="/download/">Download</a>
-        <a href="/docs/">Docs</a>
-        <a href="/zh/download/" lang="zh-CN">下载</a>
-        <a href="/zh/docs/" lang="zh-CN">文档</a>
+    <div class="error">
+      <p class="status">404</p>
+      <h1 class="heading">
+        <span lang="en">Page not found</span>
+        <span lang="zh-CN">找不到这个页面</span>
+      </h1>
+      <nav aria-label="Zeta" lang="en">
+        <a href="/" class="ts-button">
+          Back to home
+        </a>
+        <a href="/download/" class="text-link">
+          Download
+        </a>
+        <a href="/docs/" class="text-link">
+          Docs
+        </a>
+      </nav>
+      <nav aria-label="Zeta" lang="zh-CN">
+        <a href="/zh/" class="ts-button">
+          返回首页
+        </a>
+        <a href="/zh/download/" class="text-link">
+          下载
+        </a>
+        <a href="/zh/docs/" class="text-link">
+          文档
+        </a>
       </nav>
     </div>
   </main>
 </BaseLayout>
 
 <script is:inline>
-  // Lead with Chinese when the missing page was under /zh/.
-  if (location.pathname.startsWith("/zh")) document.querySelector(".not-found")?.classList.add("zh-first");
+  if (location.pathname.startsWith("/zh/")) {
+    document.documentElement.lang = "zh-CN";
+    document.title = "找不到这个页面 — Zeta";
+    document.querySelector(".brand").href = "/zh/";
+    document.querySelector(".skip-link").textContent = "跳到正文";
+  }
 </script>
 
 <style>
-  .not-found {
+  main {
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
-    max-width: 1088px;
-    width: calc(100% - 48px);
-    margin-inline: auto;
+    align-items: flex-start;
   }
   .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    width: fit-content;
-    height: 64px;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--ink);
+    height: var(--header-h);
   }
-  .body {
+  .error {
     margin-block: auto;
-    padding-block: 48px 96px;
-    max-width: 520px;
+    padding-block: 50px calc(50px + var(--header-h));
   }
-  .keys {
-    display: flex;
-    gap: 8px;
-  }
-  .keys kbd {
-    display: grid;
-    place-items: center;
-    width: 52px;
-    height: 54px;
-    border-radius: 12px;
-    border: 1px solid var(--line-strong);
-    background: linear-gradient(var(--surface-raised), var(--surface));
-    box-shadow:
-      inset 0 -3px 0 var(--line),
-      0 1px 0 var(--line-strong),
-      0 8px 18px -10px #1b2a5a40;
-    color: var(--ink);
-    font-size: 22px;
-    font-weight: 500;
-  }
-  .keys kbd:nth-child(2) {
+  .status {
+    font: 500 20px var(--font-mono);
     color: var(--link);
-    transform: translateY(3px);
-    box-shadow:
-      inset 0 -1px 0 var(--line),
-      0 0 0 3px var(--cobalt-soft);
+    margin-bottom: 16px;
   }
-  .copy,
-  .actions {
-    display: flex;
-    flex-direction: column;
-  }
-  .copy {
-    gap: 18px;
-    margin-top: 34px;
-  }
-  .zh-first [data-locale="zh"] {
-    order: -1;
-  }
-  h1,
-  h2 {
-    color: var(--ink);
-    font-size: clamp(28px, 4vw, 36px);
-    font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: -0.025em;
-  }
-  h2 {
-    letter-spacing: 0;
-  }
-  /* The second language reads as a quieter echo of the first. */
-  .copy section + section h1,
-  .copy section + section h2,
-  .zh-first [data-locale="en"] h1 {
-    font-size: 20px;
-    font-weight: 500;
-  }
-  .zh-first .copy [data-locale="zh"] h2 {
-    font-size: clamp(28px, 4vw, 36px);
-    font-weight: 600;
-  }
-  .copy p {
-    margin-top: 6px;
-    color: var(--slate);
-    font-size: 15px;
-  }
-  .actions {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 32px;
-  }
-  .actions a {
-    display: inline-flex;
-    align-items: center;
-    height: 44px;
-    padding: 0 20px;
-    border-radius: 999px;
-    border: 1px solid var(--line-strong);
-    background: var(--surface-raised);
-    color: var(--ink);
-    font-size: 14px;
-    font-weight: 500;
-    transition:
-      color 140ms ease,
-      border-color 140ms ease,
-      background-color 140ms ease;
-  }
-  .actions a:hover {
-    border-color: var(--link);
-    color: var(--link);
-  }
-  .actions .primary {
-    background: #326bf0;
-    border-color: transparent;
-    color: #fff;
-  }
-  .actions .primary:hover {
-    background: #205ce6;
-    color: #fff;
-  }
-  .zh-first .actions a {
-    background: var(--surface-raised);
-    border-color: var(--line-strong);
-    color: var(--ink);
-  }
-  .zh-first .actions [data-locale="zh"] {
-    background: #326bf0;
-    border-color: transparent;
-    color: #fff;
+  .heading {
+    font-size: clamp(34px, 6vw, 80px);
   }
   nav {
+    margin-top: 36px;
     display: flex;
+    gap: 12px 22px;
+    align-items: center;
     flex-wrap: wrap;
-    gap: 6px 20px;
-    margin-top: 28px;
-    padding-top: 18px;
-    border-top: 1px solid var(--line);
-    font-size: 14px;
-    color: var(--slate);
   }
-  nav a {
-    transition: color 140ms ease;
-  }
-  nav a:hover {
-    color: var(--link);
+  :global(html[lang="en"]) [lang="zh-CN"],
+  :global(html[lang="zh-CN"]) [lang="en"] {
+    display: none;
   }
 </style>

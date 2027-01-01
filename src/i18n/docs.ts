@@ -238,8 +238,8 @@ export function getDocs(locale: Locale): Doc[] {
         "install",
         t("Run the installer", "运行安装包"),
         t(
-          `Download and open \`${setup}\`. Choose 立即安装 (Install now) for a first installation or 重新安装 (Reinstall) to update an existing copy.`,
-          `下载并运行 \`${setup}\`。首次安装时点击「立即安装」，从旧版升级时点击「重新安装」。`,
+          `Download and open \`${setup}\`. Choose 立即安装 (Install now) for a first installation. To update, quit Control Center and choose 重新安装 (Reinstall).`,
+          `下载并运行 \`${setup}\`。首次安装时点击「立即安装」。从旧版升级时，请先退出控制中心，再点击「重新安装」。`,
         ),
         link(t("Get the Windows installer", "下载 Windows 安装包"), "/download/#windows"),
       ),
@@ -247,8 +247,8 @@ export function getDocs(locale: Locale): Doc[] {
         "activate",
         t("Select Zeta", "启用 Zeta"),
         t(
-          "Finish setup in Control Center. Click a text field, press Win + Space and select Zeta. The new icon is a white Z on a black background.",
-          "在控制中心完成首次设置。把光标放进文本框，按 Win + 空格，选择 Zeta。新图标是黑底白色 Z。",
+          "Click 打开控制中心 (Open Control Center) to finish setup. Click a text field, press Win + Space and select Zeta. Look for the white Z on a black background.",
+          "点击「打开控制中心」，完成首次设置。把光标放进文本框，按 Win + 空格，选择黑底白色 Z 图标的 Zeta。",
         ),
         note(
           t(

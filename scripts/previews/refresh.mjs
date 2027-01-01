@@ -47,6 +47,7 @@ async function captureGUI() {
       const page = await browser.newPage({
         viewport: { width: 1060, height: 720 },
         deviceScaleFactor: 1.5,
+        reducedMotion: "reduce",
       });
       // The GUI ships a browser preview with fixtures. Never invoke a running daemon.
       await page.route("**/*", (route) => {
@@ -58,11 +59,18 @@ async function captureGUI() {
       });
       await page.addInitScript((value) => localStorage.setItem("zeta-gui-ui-theme", value), mode);
       await page.goto("http://zeta.test/");
-      await page.evaluate(() => document.fonts.ready);
+      await page.waitForSelector(`html[data-theme="${mode}"]`);
+      const navigation = page.getByRole("navigation");
+      const panel = page.locator('main[aria-busy="false"]');
       for (const [name, label] of Object.entries(states)) {
-        await page.getByRole("button", { name: label, exact: true }).click();
-        await page.waitForSelector(`html[data-theme="${mode}"]`);
-        await page.waitForLoadState("networkidle");
+        await navigation.getByRole("button", { name: label, exact: true }).click();
+        // Lazy pages keep the previous panel visible until their bundle loads.
+        await panel.getByRole("heading", { level: 1, name: label, exact: true }).waitFor();
+        await page.mouse.move(0, 0);
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          await Promise.all(Array.from(document.images, (img) => img.decode()));
+        });
         const path = join(temp, name + "-" + mode + ".png");
         await page.screenshot({ path, animations: "disabled" });
         run("magick", [path, "-define", "webp:lossless=true", name + "-" + mode + ".webp"]);

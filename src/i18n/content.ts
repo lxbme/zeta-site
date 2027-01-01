@@ -110,8 +110,8 @@ function siteContent(locale: Locale) {
           id: "general",
           label: t("Typing", "常规与输入"),
           detail: t(
-            "Convert pinyin in place or switch to a traditional candidate list to choose words before inserting them.",
-            "选择直接在原文中转换拼音，或先在候选窗里选好词再上屏。",
+            "Choose a typing preset and press Space in the preview to see how it converts pinyin.",
+            "选择「智能无感」「传统习惯」或「纯离线」，在预览区按空格，看看拼音怎么变成中文。",
           ),
         },
         {
@@ -134,8 +134,8 @@ function siteContent(locale: Locale) {
           id: "theme",
           label: t("Appearance", "胶囊外观"),
           detail: t(
-            "Preview changes to the candidate bar as you adjust the type size, colors and spacing.",
-            "调整字号、配色和间距，随时预览候选窗的实际效果。",
+            "Create a theme for the candidate window or import one from a local file.",
+            "为候选窗新建主题，或从本地文件导入已有主题。",
           ),
         },
         {
